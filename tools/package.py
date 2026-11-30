@@ -5,11 +5,6 @@ import zipfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SOURCE = ROOT / 'src'
-ENGINE = SOURCE / 'engine' / 'wa-core.js'
-
-if not ENGINE.exists():
-    raise SystemExit('src/engine/wa-core.js is missing (see README).')
-
 version = json.loads((SOURCE / 'manifest.json').read_text(encoding='utf-8'))['version']
 target = ROOT / 'dist' / f'{ROOT.name.lower()}-{version}.zip'
 target.parent.mkdir(exist_ok=True)

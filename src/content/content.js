@@ -44,7 +44,8 @@
   // Inject engine scripts
   async function initEngine() {
     try {
-      await injectScript('engine/wa-core.js');
+      await injectScript('engine/wa-config.js');
+      await injectScript('engine/wppconnect-wa.js');
       await injectScript('engine/wa-bridge.js');
       console.log('[WPP Downloader Lite] Engine injected successfully.');
     } catch (e) {

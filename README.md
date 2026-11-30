@@ -26,9 +26,13 @@ Download the media of a WhatsApp Web chat as an organised ZIP file.
 
 Get it from the [Chrome Web Store](https://chromewebstore.google.com/detail/ikbcmjgjadgjbegnkhjmfjhnbioolkik).
 
-### About the source code
+To run it from source:
 
-This repository does **not** include `src/engine/wa-core.js`, a third-party file that is not mine to redistribute. The extension does not work when loaded from a clone of this repository; use the store version.
+1. Clone this repository.
+2. Open `chrome://extensions` and turn on **Developer mode**.
+3. Choose **Load unpacked** and select the `src` folder.
+
+> The code here may be newer than the version in the store.
 
 ## Usage
 
@@ -42,7 +46,7 @@ This repository does **not** include `src/engine/wa-core.js`, a third-party file
 | `activeTab` | Talks to the current tab from the popup |
 | `web.whatsapp.com` | Runs only on WhatsApp Web |
 
-Files are collected and zipped in your browser.
+Files are collected and zipped in your browser. The usage statistics built into WA-JS are switched off.
 
 ## Project structure
 
@@ -68,6 +72,13 @@ npm run lint
 npm run format
 npm run package    # creates dist/<name>-<version>.zip
 ```
+
+## Third-party libraries
+
+| Library | Used for | Licence |
+| --- | --- | --- |
+| [WA-JS](https://github.com/wppconnect-team/wa-js) 4.8.5, WPPConnect Team | reading chats and downloading media | [Apache-2.0](src/engine/LICENSE-wa-js.txt) |
+| [JSZip](https://github.com/Stuk/jszip) | building the ZIP file | MIT or GPLv3 |
 
 ## Support
 
