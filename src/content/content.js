@@ -39,23 +39,28 @@
     });
   }
 
-  // Inject engine scripts
-  async function initEngine() {
-    try {
+  // The engine is large and searches all of WhatsApp's code when it starts, so it is not loaded with
+  // the page: it arrives with the first download, or when the popup or the dialog is opened.
+  let engine = null;
+
+  function loadEngine() {
+    engine ??= (async () => {
       await injectScript('engine/wa-config.js');
       await injectScript('engine/wppconnect-wa.js');
       await injectScript('engine/wa-bridge.js');
-      console.log('[WPP Downloader Lite] Engine injected successfully.');
-    } catch (e) {
-      console.error('[WPP Downloader Lite] Injection failed:', e);
-    }
+    })().catch((error) => {
+      engine = null; // try again on the next request
+      console.warn('[WPP Downloader Lite] The engine did not load:', error);
+    });
+    return engine;
   }
 
-  if (document.readyState === 'loading') {
-    window.addEventListener('DOMContentLoaded', initEngine);
-  } else {
-    initEngine();
+  /** Hand a request to the engine inside the page. */
+  async function sendToEngine(action, data = {}) {
+    await loadEngine();
+    window.postMessage({ source: 'WPP_BRIDGE_CONTENT', action, data }, '*');
   }
+  window.WPP_SEND = sendToEngine;
 
   // -------------------------------------------------------------
   // IN-CHAT CONTROLS: QUICK BUTTON + SETTINGS (⚙️) BUTTON
@@ -176,18 +181,11 @@
       sticker: false,
     };
 
-    window.postMessage(
-      {
-        source: 'WPP_BRIDGE_CONTENT',
-        action: 'START_DOWNLOAD',
-        data: {
-          types: downloadTypes,
-          startDate: start.getTime(),
-          endDate: endOfToday.getTime(),
-        },
-      },
-      '*',
-    );
+    sendToEngine('START_DOWNLOAD', {
+      types: downloadTypes,
+      startDate: start.getTime(),
+      endDate: endOfToday.getTime(),
+    });
   }
 
   function injectHeaderControls() {
@@ -253,43 +251,48 @@
     }
   }
 
-  chrome.storage.local.get(['uiLang', 'quickScope'], (stored) => {
+  chrome.storage?.local.get(['uiLang', 'quickScope'], (stored) => {
     activeLang = stored.uiLang || activeLang;
     // earlier versions kept the range in the page's own storage
     activeScope = stored.quickScope || localStorage.getItem('wpp_popup_scope') || activeScope;
     if (!stored.quickScope) chrome.storage.local.set({ quickScope: activeScope });
     if (!isQuickDownloading) resetTodayButton();
   });
-  chrome.storage.onChanged.addListener((changes) => {
+  chrome.storage?.onChanged.addListener((changes) => {
     if (changes.uiLang) activeLang = changes.uiLang.newValue;
     if (changes.quickScope) activeScope = changes.quickScope.newValue;
     if ((changes.uiLang || changes.quickScope) && !isQuickDownloading) resetTodayButton();
   });
 
-  const observer = new MutationObserver(function () {
-    injectHeaderControls();
-  });
+  // WhatsApp changes its page many times a second: look once per burst of changes
+  let pending = false;
 
-  observer.observe(document.body, {
-    childList: true,
-    subtree: true,
-  });
+  function onPageChange() {
+    // After the extension is reloaded this copy is cut off from it: its button would no longer follow
+    // anything, so it leaves. Refreshing the page brings the new one.
+    if (!chrome.runtime?.id) {
+      watcher.disconnect();
+      document.getElementById('wppChatActionGroup')?.remove();
+      return;
+    }
+    if (pending) return;
+    pending = true;
+    setTimeout(() => {
+      pending = false;
+      injectHeaderControls();
+    }, 300);
+  }
 
-  setInterval(injectHeaderControls, 1500);
+  const watcher = new MutationObserver(onPageChange);
+  watcher.observe(document.body, { childList: true, subtree: true });
+  onPageChange();
 
   // -------------------------------------------------------------
   // MESSAGE MEDIATION (Popup Toolbar <-> Page)
   // -------------------------------------------------------------
   chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
     if (request && request.source === 'WPP_POPUP') {
-      window.postMessage(
-        {
-          source: 'WPP_BRIDGE_CONTENT',
-          action: request.action,
-          data: request.data || {},
-        },
-        '*',
-      );
+      sendToEngine(request.action, request.data || {});
       sendResponse({ received: true });
     }
     return true;
@@ -342,6 +345,9 @@
         }
         case 'DOWNLOAD_ERROR': {
           setButtonState('error', t.inChatError || 'Error');
+          // the reason, on hover
+          const failed = document.getElementById('wppChatTodayBtn');
+          if (failed) failed.title = data.detail || data.code || '';
           setTimeout(resetTodayButton, 3500);
           break;
         }

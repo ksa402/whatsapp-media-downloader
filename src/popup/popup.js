@@ -33,7 +33,30 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  // wpp_lite_lang is where earlier versions kept the language
-  UI.start(words, panel.render, localStorage.getItem('wpp_lite_lang'));
-  panel.open();
+  // The language lives in extension storage, which the popup, the dialog and the button all read.
+  // It is missing until the browser reloads an updated extension; the popup must still appear then.
+  function start(stored = {}) {
+    // earlier versions kept the choice in the popup's own storage
+    let language = stored.uiLang || localStorage.getItem('ui_lang') || localStorage.getItem('wpp_lite_lang');
+    const save = (code) => {
+      language = code;
+      chrome.storage?.local.set({ uiLang: code });
+    };
+    UI.start(words, panel.render, language || window.WPP_DETECT_LANG(), {
+      root: document,
+      host: document.documentElement,
+      saved: { get: () => language, set: save },
+    });
+    chrome.storage?.onChanged.addListener((changes) => {
+      if (!changes.uiLang) return;
+      language = changes.uiLang.newValue; // chosen in the dialog while this popup is open
+      UI.use(language);
+    });
+    // the button on the page speaks what the popup shows
+    if (UI.language !== stored.uiLang) save(UI.language);
+    panel.open();
+  }
+
+  if (chrome.storage) chrome.storage.local.get('uiLang', start);
+  else start();
 });

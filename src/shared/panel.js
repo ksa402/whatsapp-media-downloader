@@ -50,21 +50,9 @@
         <div class="chips">${Object.keys(PRESETS)
           .map((preset) => chip('radio', 'preset', preset, preset))
           .join('')}</div>
-        <button type="button" class="range" data-el="range">
-          <span><small data-t="from"></small><b data-el="from"></b></span>
-          <span><small data-t="to"></small><b data-el="to"></b></span>
-        </button>
-        <div class="calendar" data-el="calendar" hidden>
-          <header>
-            <button type="button" data-el="prev" aria-label="Previous">‹</button>
-            <span data-el="month"></span>
-            <button type="button" data-el="next" aria-label="Next">›</button>
-          </header>
-          <div class="days" data-el="days"></div>
-          <div class="between">
-            <span class="hint" data-el="calHint"></span>
-            <button type="button" class="link" data-el="calClose" data-t="calClose"></button>
-          </div>
+        <div class="range">
+          <label><small data-t="from"></small><input type="date" data-el="from" /></label>
+          <label><small data-t="to"></small><input type="date" data-el="to" /></label>
         </div>
       </section>
       <section>
@@ -105,11 +93,19 @@
     return date;
   };
   const sameDay = (a, b) => a.toDateString() === b.toDateString();
+  const pad = (n) => String(n).padStart(2, '0');
+  const toField = (date) => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+  /** The date in a field, or null while it is empty or still being typed (years like 0020). */
+  function fromField(text) {
+    const [year, month, date] = text.split('-').map(Number);
+    return year >= 2009 ? new Date(year, month - 1, date) : null;
+  }
 
   /**
    * options: root (element to fill), icon, closable, send(action, data) → Promise<boolean delivered>
    */
   function mount({ root, icon, closable = false, send }) {
+    root.classList.add('dense');
     root.innerHTML = markup(icon, closable);
     const $ = (name) => root.querySelector(`[data-el="${name}"]`);
     const boxes = [...root.querySelectorAll('input[name="type"]')];
@@ -118,8 +114,7 @@
     let chat = { key: 'checkingChat' }; // { key } or { name }
     let start = day();
     let end = day();
-    let month = day();
-    let picking = false; // true between choosing the first and the second day
+    let preset = 'today'; // null once a date is picked by hand
     let running = false;
     let stopping = false;
     let notice = null; // { key, kind, extra }
@@ -137,44 +132,35 @@
       });
     };
 
+    // the two dates in order, whichever field holds the earlier one
+    const period = () => (start <= end ? [start, end] : [end, start]);
+
     function summary() {
-      if (sameDay(start, end)) {
-        if (sameDay(start, day())) return t('todayOnly');
-        if (sameDay(start, day(1))) return t('yesterdayOnly');
-        return format(start);
+      const [first, last] = period();
+      if (sameDay(first, last)) {
+        if (sameDay(first, day())) return t('todayOnly');
+        if (sameDay(first, day(1))) return t('yesterdayOnly');
+        return format(first);
       }
-      if (sameDay(start, day(1)) && sameDay(end, day())) return t('todayAndYesterday');
-      return `${Math.round((end - start) / 86400000) + 1} ${t('daysCount')}`;
+      if (sameDay(first, day(1)) && sameDay(last, day())) return t('todayAndYesterday');
+      return `${Math.round((last - first) / 86400000) + 1} ${t('daysCount')}`;
     }
 
-    function renderCalendar() {
-      const months = t('months');
-      $('month').textContent = `${months[month.getMonth()]} ${month.getFullYear()}`;
-      const days = $('days');
-      days.replaceChildren(
-        ...t('weekdays').map((name) => Object.assign(document.createElement('span'), { textContent: name })),
-      );
-      const first = new Date(month.getFullYear(), month.getMonth(), 1).getDay();
-      for (let i = 0; i < first; i++) days.append(document.createElement('i'));
-      const count = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
-      for (let n = 1; n <= count; n++) {
-        const date = new Date(month.getFullYear(), month.getMonth(), n);
-        const button = Object.assign(document.createElement('button'), { type: 'button', textContent: n });
-        button.classList.toggle('today', sameDay(date, day()));
-        button.classList.toggle('edge', sameDay(date, start) || sameDay(date, end));
-        button.classList.toggle('within', date > start && date < end);
-        button.addEventListener('click', () => pick(date));
-        days.append(button);
+    /** The fields are written only when a preset changes the dates, never while the user edits them. */
+    function showDates() {
+      for (const [name, date] of [
+        ['from', start],
+        ['to', end],
+      ]) {
+        $(name).max = toField(day());
+        $(name).value = toField(date);
       }
-      $('calHint').textContent = t(picking ? 'calHintEnd' : 'calHintStart');
     }
 
     function render() {
       $('chat').textContent = chat.name ?? t(chat.key);
       $('state').dataset.state = chat.name ? 'on' : chat.key === 'openWhatsAppFirst' ? 'warn' : 'idle';
       $('summary').textContent = summary();
-      $('from').textContent = format(start);
-      $('to').textContent = format(end);
       $('download').hidden = running;
       $('download').disabled = !chat.name;
       $('stop').hidden = !running;
@@ -188,29 +174,15 @@
         $('percent').textContent = progress.percent == null ? '' : `${progress.percent}%`;
         $('bar').style.width = `${progress.percent || 0}%`;
       }
-      if (!$('calendar').hidden) renderCalendar();
-    }
-
-    function pick(date) {
-      presets.forEach((radio) => (radio.checked = false));
-      if (!picking) {
-        start = end = date;
-        picking = true;
-      } else {
-        [start, end] = date < start ? [date, start] : [start, date];
-        picking = false;
-        $('calendar').hidden = true;
-      }
-      render();
     }
 
     function usePreset(name) {
       const [from, to] = PRESETS[name];
+      preset = name;
       start = day(from);
       end = day(to);
-      month = day(to);
-      picking = false;
       presets.forEach((radio) => (radio.checked = radio.value === name));
+      showDates();
       render();
     }
 
@@ -222,24 +194,18 @@
     }
 
     presets.forEach((radio) => radio.addEventListener('change', () => usePreset(radio.value)));
-    $('range').addEventListener('click', () => {
-      $('calendar').hidden = !$('calendar').hidden;
-      picking = false;
-      month = new Date(end);
-      render();
-    });
-    $('calClose').addEventListener('click', () => {
-      $('calendar').hidden = true;
-      picking = false;
-    });
-    for (const [name, step] of [
-      ['prev', -1],
-      ['next', 1],
-    ]) {
-      $(name).addEventListener('click', () => {
-        month = new Date(month.getFullYear(), month.getMonth() + step, 1);
-        renderCalendar();
+    for (const name of ['from', 'to']) {
+      $(name).addEventListener('input', () => {
+        const date = fromField($(name).value);
+        if (!date) return;
+        if (name === 'from') start = date;
+        else end = date;
+        preset = null;
+        presets.forEach((radio) => (radio.checked = false));
+        render();
       });
+      // leaving a field half filled shows the date that is actually in use
+      $(name).addEventListener('blur', () => ($(name).value = toField(name === 'from' ? start : end)));
     }
 
     $('download').addEventListener('click', async () => {
@@ -249,16 +215,16 @@
         render();
         return;
       }
-      const endOfDay = new Date(end);
+      const [first, last] = period();
+      const endOfDay = new Date(last);
       endOfDay.setHours(23, 59, 59, 999);
       running = true;
       notice = null;
       progress = { key: 'fetching', percent: null };
-      $('calendar').hidden = true;
       render();
       const delivered = await send('START_DOWNLOAD', {
         types,
-        startDate: start.getTime(),
+        startDate: first.getTime(),
         endDate: endOfDay.getTime(),
       });
       if (!delivered) finish({ key: 'openWhatsAppFirst', kind: 'error' });
@@ -271,8 +237,9 @@
     });
 
     // the quick button's range is shared by the popup, the dialog and the button itself
-    $('scope').addEventListener('change', () => chrome.storage.local.set({ quickScope: $('scope').value }));
-    chrome.storage.local.get({ quickScope: 'today' }, (stored) => ($('scope').value = stored.quickScope));
+    // storage is missing until the browser reloads an updated extension: the panel must still appear
+    $('scope').addEventListener('change', () => chrome.storage?.local.set({ quickScope: $('scope').value }));
+    chrome.storage?.local.get({ quickScope: 'today' }, (stored) => ($('scope').value = stored.quickScope));
 
     async function poll() {
       const delivered = await send('GET_STATUS');
@@ -284,12 +251,14 @@
 
     return {
       render,
-      /** Every opening starts the same way: photos and documents, today. */
+      /** Every opening ticks photos and documents; the chosen dates stay while the page does. */
       open() {
         boxes.forEach((box) => (box.checked = DEFAULT_TYPES.includes(box.value)));
         if (!running) notice = null;
-        $('calendar').hidden = true;
-        usePreset('today');
+        // a preset is worked out again, so "today" is still today tomorrow
+        if (preset) usePreset(preset);
+        else showDates();
+        render();
         poll();
         clearInterval(timer);
         timer = setInterval(poll, 2000); // also notices when another chat is opened

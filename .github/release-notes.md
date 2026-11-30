@@ -1,18 +1,20 @@
 ## الجديد
 
-- تصميم موحد جديد، بالعربية والإنجليزية، ويتبع الوضع الفاتح أو الداكن في جهازك.
-- النافذة والنافذة داخل واتساب صارتا لوحة واحدة متطابقة.
-- اللغة وإعداد الزر السريع محفوظة ومتزامنة بينهما.
-- رسائل الأخطاء بلغتك بدل العربية دائماً.
-- إصلاح: إيقاف التنزيل قبل أول ملف لم يعد يحفظ ملفاً مضغوطاً فارغاً.
+- اختيار التاريخ صار خانتين عاديتين (من وإلى) لا تتغيران من أنفسهما.
+- إصلاح: الزر داخل المحادثة يتبع اللغة المختارة دائماً.
+- إصلاح: التنزيل يقرأ رسائل التاريخ المطلوب فقط بدل تاريخ المحادثة كله، فصار أسرع ولا يتعلق في المحادثات الكبيرة.
+- إصلاح: النافذة كانت تظهر فارغة قبل إعادة تحميل الإضافة بعد تحديثها.
+- نافذة أقصر تظهر كاملة بدون تمرير.
+- أخف على الواتساب: المحرك لا يُحمَّل إلا عند التنزيل أو فتح النافذة، ومراقبة الصفحة أقل.
 
 ## What's new
 
-- New shared design, in Arabic and English, following your light or dark system theme.
-- The popup and the in-chat dialog are now one identical panel.
-- Language and quick-button range are saved and shared.
-- Errors appear in your language instead of always Arabic.
-- Fixed: stopping before the first file no longer saves an empty zip.
+- Dates are two plain fields (from and to) that no longer change on their own.
+- Fixed: the button inside the chat always follows the chosen language.
+- Fixed: a download reads only the messages the chosen dates need instead of the whole history, so busy chats no longer hang.
+- Fixed: the popup came up empty before an updated extension was reloaded.
+- A shorter popup that fits without scrolling.
+- Lighter on WhatsApp: the engine loads only when you download or open the panel, and the page is watched less.
 
 ## التثبيت
 

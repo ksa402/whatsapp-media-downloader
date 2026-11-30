@@ -31,16 +31,16 @@
       text-align: start;
     }`;
 
-  chrome.storage.local.get('uiLang', (stored) => (language = stored.uiLang || null));
-  chrome.storage.onChanged.addListener((changes) => {
+  chrome.storage?.local.get('uiLang', (stored) => (language = stored.uiLang || null));
+  chrome.storage?.onChanged.addListener((changes) => {
     if (!changes.uiLang) return;
     language = changes.uiLang.newValue;
     if (panel) global.UI.use(language);
   });
 
-  function send(action, data = {}) {
-    global.postMessage({ source: 'WPP_BRIDGE_CONTENT', action, data }, '*');
-    return Promise.resolve(true);
+  async function send(action, data = {}) {
+    await global.WPP_SEND(action, data); // content.js loads the engine first if it has to
+    return true;
   }
 
   function build() {
@@ -73,12 +73,12 @@
     const words = Object.fromEntries(
       Object.entries(global.WPP_I18N).map(([code, entry]) => [code, { ...entry, title: entry.appName }]),
     );
-    global.UI.start(words, panel.render, language, {
+    global.UI.start(words, panel.render, language || global.WPP_DETECT_LANG(), {
       root: shadow,
       host: root,
       saved: {
         get: () => language,
-        set: (code) => chrome.storage.local.set({ uiLang: code }),
+        set: (code) => chrome.storage?.local.set({ uiLang: code }),
       },
     });
 
