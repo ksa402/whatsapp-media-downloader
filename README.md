@@ -26,6 +26,8 @@ Download the media of a WhatsApp Web chat as an organised ZIP file.
 
 Get it from the [Chrome Web Store](https://chromewebstore.google.com/detail/ikbcmjgjadgjbegnkhjmfjhnbioolkik).
 
+Or download the zip from the [latest release](https://github.com/ksa402/whatsapp-media-downloader/releases/latest), extract it, and add the folder with **Load unpacked** in `chrome://extensions` (Developer mode).
+
 To run it from source:
 
 1. Clone this repository.
