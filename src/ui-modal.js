@@ -283,7 +283,7 @@
 
           <!-- Buy Me A Coffee Button -->
           <div class="bmc-container">
-            <a href="https://buymeacoffee.com/HxH3mk" target="_blank" rel="noopener noreferrer" class="bmc-btn" id="bmcBtn" title="Support the developer!">
+            <a href="https://buymeacoffee.com/ksa402" target="_blank" rel="noopener noreferrer" class="bmc-btn" id="bmcBtn" title="Support the developer!">
               <span class="bmc-icon">☕</span>
               <span class="bmc-text">Buy me a coffee</span>
             </a>
