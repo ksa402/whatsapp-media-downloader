@@ -48,12 +48,12 @@ https://github.com/nodeca/pako/blob/main/LICENSE
   async function getActiveChatInfo() {
     const wpp = getWPP();
     if (!wpp || !wpp.chat) {
-      return { ready: false, message: 'محرك واتساب غير جاهز بعد' };
+      return { ready: false };
     }
     try {
       const chat = await wpp.chat.getActiveChat();
       if (!chat) {
-        return { ready: true, hasChat: false, message: 'لا توجد محادثة نشطة' };
+        return { ready: true, hasChat: false };
       }
       const name = chat.name || chat.formattedTitle || (chat.contact && (chat.contact.name || chat.contact.pushname)) || 'محادثة';
       const id = chat.id && (chat.id._serialized || chat.id);
@@ -154,13 +154,13 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 
   async function handleStartDownload(options) {
     if (currentDownload.isRunning) {
-      postToContent('DOWNLOAD_ERROR', { message: 'يوجد تنزيل قيد التشغيل بالفعل' });
+      postToContent('DOWNLOAD_ERROR', { code: 'busy' });
       return;
     }
 
     const wpp = getWPP();
     if (!wpp || !wpp.chat) {
-      postToContent('DOWNLOAD_ERROR', { message: 'محرك واتساب غير جاهز بعد' });
+      postToContent('DOWNLOAD_ERROR', { code: 'notReady' });
       return;
     }
 
@@ -171,12 +171,12 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       const chat = await wpp.chat.getActiveChat();
       if (!chat) {
         currentDownload.isRunning = false;
-        postToContent('DOWNLOAD_ERROR', { message: 'يرجى فتح محادثة في WhatsApp Web أولاً' });
+        postToContent('DOWNLOAD_ERROR', { code: 'noChat' });
         return;
       }
 
       const chatId = chat.id && (chat.id._serialized || chat.id);
-      postToContent('DOWNLOAD_STATUS', { message: 'جاري جلب الرسائل من المحادثة...' });
+      postToContent('DOWNLOAD_STATUS', { code: 'fetching' });
 
       const allMessages = await wpp.chat.getMessages(chatId, { count: -1 });
       const types = options.types || { image: true, document: true };
@@ -200,7 +200,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 
       if (targetMessages.length === 0) {
         currentDownload.isRunning = false;
-        postToContent('DOWNLOAD_EMPTY', { message: 'لا توجد وسائط تطابق النوع والتاريخ المحددين' });
+        postToContent('DOWNLOAD_EMPTY', { code: 'empty' });
         return;
       }
 
@@ -279,11 +279,13 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 
       if (downloadedCount === 0 && !currentDownload.isCancelled) {
         currentDownload.isRunning = false;
-        postToContent('DOWNLOAD_ERROR', { message: 'تعذر تنزيل أي ملف من الملفات المحددة' });
+        postToContent('DOWNLOAD_ERROR', { code: 'noneDownloaded' });
         return;
       }
 
-      postToContent('DOWNLOAD_STATUS', { message: 'جاري إنشاء وتجهيز الملف المضغوط (ZIP)...' });
+      if (downloadedCount === 0) return; // stopped before anything arrived
+
+      postToContent('DOWNLOAD_STATUS', { code: 'zipping' });
 
       // Create root folder: @name_date (count)
       const cleanName = contactNameOrPhone.trim().replace(/\s+/g, '_');
@@ -323,7 +325,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         fileName: zipFileName
       });
     } catch (err) {
-      postToContent('DOWNLOAD_ERROR', { message: err.message || 'حدث خطأ أثناء التنزيل' });
+      postToContent('DOWNLOAD_ERROR', { code: 'failed', detail: err.message });
     } finally {
       currentDownload.isRunning = false;
       currentDownload.isCancelled = false;
@@ -351,7 +353,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       }
       case 'STOP_DOWNLOAD': {
         currentDownload.isCancelled = true;
-        postToContent('DOWNLOAD_STOPPING', { message: 'جاري إيقاف التنزيل...' });
+        postToContent('DOWNLOAD_STOPPING', { code: 'stopping' });
         break;
       }
     }

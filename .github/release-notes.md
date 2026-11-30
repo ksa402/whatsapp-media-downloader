@@ -1,3 +1,19 @@
+## الجديد
+
+- تصميم موحد جديد، بالعربية والإنجليزية، ويتبع الوضع الفاتح أو الداكن في جهازك.
+- النافذة والنافذة داخل واتساب صارتا لوحة واحدة متطابقة.
+- اللغة وإعداد الزر السريع محفوظة ومتزامنة بينهما.
+- رسائل الأخطاء بلغتك بدل العربية دائماً.
+- إصلاح: إيقاف التنزيل قبل أول ملف لم يعد يحفظ ملفاً مضغوطاً فارغاً.
+
+## What's new
+
+- New shared design, in Arabic and English, following your light or dark system theme.
+- The popup and the in-chat dialog are now one identical panel.
+- Language and quick-button range are saved and shared.
+- Errors appear in your language instead of always Arabic.
+- Fixed: stopping before the first file no longer saves an empty zip.
+
 ## التثبيت
 
 1. نزّل ملف zip من الأسفل وفك ضغطه في مجلد ثابت (لا تحذفه بعد التثبيت).

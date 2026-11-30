@@ -17,6 +17,7 @@ Download the media of a WhatsApp Web chat as an organised ZIP file.
 
 ## Features
 
+- One shared design in Arabic and English, light or dark with your system
 - Photos, documents, videos, audio, voice notes and stickers
 - Date presets and a custom date range
 - Download button inside the chat header
@@ -46,6 +47,7 @@ To run it from source:
 | Access | Why |
 | --- | --- |
 | `activeTab` | Talks to the current tab from the popup |
+| `storage` | Saves the language and the quick button's range |
 | `web.whatsapp.com` | Runs only on WhatsApp Web |
 
 Files are collected and zipped in your browser. The usage statistics built into WA-JS are switched off.
@@ -55,13 +57,13 @@ Files are collected and zipped in your browser. The usage statistics built into 
 ```text
 src/                 # the extension itself
 ├── manifest.json
-├── _locales/        # store name and message translations
+├── _locales/        # store name and description translations
 ├── background/      # background service worker
 ├── content/         # scripts and styles that run on the page
 ├── engine/          # bundled libraries
 ├── icons/           # extension icons
 ├── popup/           # toolbar popup
-├── shared/          # translations used by several parts
+└── shared/          # the design and code every popup shares
 store/               # Chrome Web Store images
 tools/package.py     # builds the store upload
 ```

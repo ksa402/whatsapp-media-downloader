@@ -5,11 +5,9 @@
 (function () {
   'use strict';
 
-  let activeLang = typeof window.WPP_DETECT_LANG === 'function' ? window.WPP_DETECT_LANG() : 'en';
+  // both come from extension storage, so the popup, the dialog and the button always agree
+  let activeLang = window.WPP_DETECT_LANG();
   let activeScope = 'today';
-  try {
-    activeScope = localStorage.getItem('wpp_popup_scope') || 'today';
-  } catch (e) {}
 
   function getScopeButtonLabel() {
     if (typeof window.WPP_GET_SCOPE_LABEL === 'function') {
@@ -77,88 +75,46 @@
         z-index: 99 !important;
         flex-shrink: 0 !important;
       }
-      .wpp-chat-today-btn {
-        display: inline-flex !important;
-        align-items: center !important;
-        gap: 6px !important;
-        background: linear-gradient(135deg, #00a884, #008f6f) !important;
-        color: #ffffff !important;
-        padding: 6px 14px !important;
-        border-radius: 20px !important;
-        font-size: 12px !important;
-        font-weight: 700 !important;
-        font-family: inherit !important;
-        cursor: pointer !important;
-        box-shadow: 0 2px 8px rgba(0, 168, 132, 0.4) !important;
-        transition: all 0.2s ease !important;
-        user-select: none !important;
-        border: 1px solid rgba(255, 255, 255, 0.15) !important;
-        line-height: 1.2 !important;
-        flex-shrink: 0 !important;
-      }
-      .wpp-chat-today-btn:hover {
-        background: linear-gradient(135deg, #02b690, #009977) !important;
-        box-shadow: 0 4px 12px rgba(0, 168, 132, 0.55) !important;
-        transform: translateY(-1px) !important;
-      }
-      .wpp-chat-today-btn:active {
-        transform: translateY(0) !important;
-      }
-      .wpp-chat-today-btn.busy {
-        background: linear-gradient(135deg, #008f6f, #006d54) !important;
-        cursor: wait !important;
-        opacity: 0.9 !important;
-      }
-      .wpp-chat-today-btn.empty {
-        background: linear-gradient(135deg, #eab308, #ca8a04) !important;
-      }
-      .wpp-chat-today-btn.error {
-        background: linear-gradient(135deg, #ea4335, #dc2626) !important;
-      }
-      .wpp-chat-today-btn.done {
-        background: linear-gradient(135deg, #10b981, #059669) !important;
-      }
-      .wpp-quick-svg {
-        width: 15px !important;
-        height: 15px !important;
-        flex-shrink: 0 !important;
-      }
-      .wpp-quick-label {
-        white-space: nowrap !important;
-      }
+      .wpp-chat-today-btn,
       .wpp-chat-settings-btn {
         display: inline-flex !important;
         align-items: center !important;
         justify-content: center !important;
-        width: 32px !important;
+        gap: 6px !important;
         height: 32px !important;
-        background: rgba(134, 150, 160, 0.12) !important;
-        color: #8696a0 !important;
-        border-radius: 50% !important;
-        border: 1px solid rgba(134, 150, 160, 0.25) !important;
+        border-radius: 8px !important;
+        font: 600 12px 'Segoe UI', system-ui, Tahoma, sans-serif !important;
         cursor: pointer !important;
-        transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1) !important;
+        user-select: none !important;
         flex-shrink: 0 !important;
-        padding: 0 !important;
-        outline: none !important;
-        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15) !important;
       }
-      .wpp-chat-settings-btn:hover {
-        background: #00a884 !important;
+      .wpp-chat-today-btn {
+        padding: 0 12px !important;
+        border: 0 !important;
+        background: #13794d !important;
         color: #ffffff !important;
-        border-color: #00a884 !important;
-        transform: rotate(45deg) scale(1.08) !important;
-        box-shadow: 0 4px 12px rgba(0, 168, 132, 0.45) !important;
       }
-      .wpp-chat-settings-btn:active {
-        transform: rotate(45deg) scale(0.96) !important;
+      .wpp-chat-today-btn:hover { filter: brightness(1.12) !important; }
+      .wpp-chat-today-btn.busy { cursor: wait !important; opacity: 0.85 !important; }
+      .wpp-chat-today-btn.empty { background: #8a5300 !important; }
+      .wpp-chat-today-btn.error { background: #b3261e !important; }
+      .wpp-chat-today-btn.done { background: #146c43 !important; }
+      .wpp-chat-settings-btn {
+        width: 32px !important;
+        padding: 0 !important;
+        border: 1px solid rgba(134, 150, 160, 0.4) !important;
+        background: transparent !important;
+        color: #8696a0 !important;
       }
+      .wpp-chat-settings-btn:hover { border-color: #13794d !important; color: #13794d !important; }
+      .wpp-quick-svg,
       .wpp-settings-svg {
-        width: 17px !important;
-        height: 17px !important;
-        stroke: currentColor !important;
+        width: 16px !important;
+        height: 16px !important;
+        flex-shrink: 0 !important;
         pointer-events: none !important;
       }
+      .wpp-quick-label { white-space: nowrap !important; }
     `;
     (document.head || document.documentElement).appendChild(style);
   }
@@ -172,6 +128,8 @@
     if (label) label.textContent = text;
   }
 
+  const settingsTitle = () => getI18n().appName || 'WhatsApp Media Downloader';
+
   function resetTodayButton() {
     isQuickDownloading = false;
     const btn = document.getElementById('wppChatTodayBtn');
@@ -183,9 +141,7 @@
     }
 
     const settingsBtn = document.getElementById('wppChatSettingsBtn');
-    if (settingsBtn) {
-      settingsBtn.title = activeLang === 'ar' ? 'إعدادات التحميل' : 'Download Settings';
-    }
+    if (settingsBtn) settingsBtn.title = settingsTitle();
   }
 
   function handleTodayDownload(e) {
@@ -272,7 +228,7 @@
     settingsBtn.id = 'wppChatSettingsBtn';
     settingsBtn.className = 'wpp-chat-settings-btn';
     settingsBtn.type = 'button';
-    settingsBtn.title = activeLang === 'ar' ? 'إعدادات التحميل' : 'Download Settings';
+    settingsBtn.title = settingsTitle();
     settingsBtn.innerHTML = `
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" class="wpp-settings-svg">
         <path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/>
@@ -297,21 +253,18 @@
     }
   }
 
-  // Connect modal callbacks
-  function setupModalCallbacks() {
-    if (window.WPP_MODAL) {
-      window.WPP_MODAL.onScopeChanged = function (newScope) {
-        activeScope = newScope;
-        resetTodayButton();
-      };
-      window.WPP_MODAL.onLanguageChanged = function (newLang) {
-        activeLang = newLang;
-        resetTodayButton();
-      };
-    }
-  }
-  setupModalCallbacks();
-  setTimeout(setupModalCallbacks, 1000);
+  chrome.storage.local.get(['uiLang', 'quickScope'], (stored) => {
+    activeLang = stored.uiLang || activeLang;
+    // earlier versions kept the range in the page's own storage
+    activeScope = stored.quickScope || localStorage.getItem('wpp_popup_scope') || activeScope;
+    if (!stored.quickScope) chrome.storage.local.set({ quickScope: activeScope });
+    if (!isQuickDownloading) resetTodayButton();
+  });
+  chrome.storage.onChanged.addListener((changes) => {
+    if (changes.uiLang) activeLang = changes.uiLang.newValue;
+    if (changes.quickScope) activeScope = changes.quickScope.newValue;
+    if ((changes.uiLang || changes.quickScope) && !isQuickDownloading) resetTodayButton();
+  });
 
   const observer = new MutationObserver(function () {
     injectHeaderControls();
@@ -329,22 +282,6 @@
   // -------------------------------------------------------------
   chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
     if (request && request.source === 'WPP_POPUP') {
-      if (request.action === 'SET_POPUP_SCOPE') {
-        if (request.data && request.data.scope) {
-          activeScope = request.data.scope;
-          try {
-            localStorage.setItem('wpp_popup_scope', activeScope);
-          } catch (e) {}
-          resetTodayButton();
-        }
-      }
-
-      if (request.action === 'SET_LANGUAGE') {
-        if (request.data && request.data.lang) {
-          activeLang = request.data.lang;
-          resetTodayButton();
-        }
-      }
       window.postMessage(
         {
           source: 'WPP_BRIDGE_CONTENT',
@@ -388,7 +325,7 @@
           break;
         }
         case 'DOWNLOAD_STATUS': {
-          if (data.message && data.message.includes('ZIP')) {
+          if (data.code === 'zipping') {
             setButtonState('busy', t.inChatZipping || 'Compressing...');
           }
           break;
@@ -415,15 +352,7 @@
       }
     }
 
-    // Also forward to toolbar popup if open
-    try {
-      chrome.runtime.sendMessage({
-        source: 'WPP_PAGE_EVENT',
-        action: action,
-        data: data,
-      });
-    } catch (e) {
-      // Popup closed
-    }
+    // Also forward to the toolbar popup; nobody listens when it is closed
+    chrome.runtime.sendMessage({ source: 'WPP_PAGE_EVENT', action, data }).catch(() => {});
   });
 })();
