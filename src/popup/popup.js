@@ -1,7 +1,7 @@
 /**
- * WhatsApp Media Downloader (Lite) - Popup Script
- * Multi-Language (17 World Languages) + Custom Calendar + BMC Button
+ * WhatsApp Media Downloader (Lite): toolbar popup logic.
  */
+
 document.addEventListener('DOMContentLoaded', function() {
   'use strict';
 

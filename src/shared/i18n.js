@@ -1,6 +1,7 @@
 /**
- * WhatsApp Media Downloader (Lite) - Shared Internationalization (17 Languages)
+ * WhatsApp Media Downloader (Lite): interface translations.
  */
+
 (function(global) {
   'use strict';
 

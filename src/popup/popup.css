@@ -1,4 +1,6 @@
-/* WhatsApp Media Downloader (Lite) - Multi-Language & Buy Me a Coffee */
+/**
+ * WhatsApp Media Downloader (Lite): toolbar popup styles.
+ */
 
 :host, :root, body, .wpp-modal-container {
   /* Default: Modern WhatsApp Dark Theme (Crisp, High Contrast) */

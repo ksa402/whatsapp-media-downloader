@@ -1,9 +1,7 @@
 /**
- * WhatsApp Media Downloader (Lite) - In-Page Settings & Download Modal
- * Renders the full popup interface inside a Shadow DOM attached to WhatsApp Web.
- * 100% isolated styles, zero CSP frame issues, 17 languages, interactive calendar,
- * scope settings popover in header, live download progress, and Buy Me A Coffee button.
+ * WhatsApp Media Downloader (Lite): in-page settings and download dialog.
  */
+
 (function(global) {
   'use strict';
 

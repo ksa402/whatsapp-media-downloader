@@ -1,11 +1,7 @@
 /**
- * WhatsApp Media Downloader (Lite) - Content Script
- * 1. Injects engine scripts into web.whatsapp.com.
- * 2. Injects a modern Quick Download POPUP button in EVERY chat header.
- * 3. Injects a Settings button (⚙️) next to the quick download button.
- * 4. Displays full settings & download interface when clicking ⚙️.
- * 5. Supports 17 languages and customizable quick scope.
+ * WhatsApp Media Downloader (Lite): content script.
  */
+
 (function() {
   'use strict';
 
