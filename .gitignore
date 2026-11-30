@@ -1,0 +1,10 @@
+# Third-party engine, not distributed with this repository (see README)
+src/engine/wa-core.js
+
+dist/
+node_modules/
+*.zip
+*.crx
+*.pem
+.DS_Store
+Thumbs.db
