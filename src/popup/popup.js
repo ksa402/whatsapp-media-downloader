@@ -72,7 +72,6 @@ document.addEventListener('DOMContentLoaded', function () {
   let viewMonth = new Date().getMonth();
   let viewYear = new Date().getFullYear();
   let selectingStep = 0;
-  let currentPreset = 'today';
 
   // Apply Language & Update UI
   function applyLanguage(lang) {
@@ -182,7 +181,6 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   function applyPreset(preset) {
-    currentPreset = preset;
     const now = new Date();
     now.setHours(0, 0, 0, 0);
 
