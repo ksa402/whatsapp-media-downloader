@@ -19,31 +19,17 @@
   },
   "content_scripts": [
     {
-      "matches": [
-        "*://web.whatsapp.com/*"
-      ],
-      "js": [
-        "shared/i18n.js",
-        "content/ui-modal.js",
-        "content/content.js"
-      ],
+      "matches": ["*://web.whatsapp.com/*"],
+      "js": ["shared/i18n.js", "content/ui-modal.js", "content/content.js"],
       "run_at": "document_idle"
     }
   ],
   "web_accessible_resources": [
     {
-      "resources": [
-        "engine/*"
-      ],
-      "matches": [
-        "*://web.whatsapp.com/*"
-      ]
+      "resources": ["engine/*"],
+      "matches": ["*://web.whatsapp.com/*"]
     }
   ],
-  "permissions": [
-    "activeTab"
-  ],
-  "host_permissions": [
-    "*://web.whatsapp.com/*"
-  ]
+  "permissions": ["activeTab"],
+  "host_permissions": ["*://web.whatsapp.com/*"]
 }

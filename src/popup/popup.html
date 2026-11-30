@@ -1,249 +1,282 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ar" dir="rtl">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>WhatsApp Media Downloader</title>
-  <link rel="stylesheet" href="popup.css">
-</head>
-<body>
-  <div class="app-container">
-    <!-- Header with Language Selector -->
-    <header class="app-header">
-      <div class="logo-title">
-        <div class="wpp-logo-wrapper">
-          <svg class="wpp-icon" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-5.46-4.45-9.92-9.91-9.92zm.03 16.75c-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a7.86 7.86 0 0 1-1.2-4.17c0-4.37 3.56-7.93 7.94-7.93 4.38 0 7.94 3.56 7.94 7.93 0 4.38-3.56 7.93-7.89 7.93zm4.35-5.94c-.24-.12-1.42-.7-1.64-.78-.22-.08-.38-.12-.54.12-.16.24-.62.78-.76.94-.14.16-.28.18-.52.06-.24-.12-1.02-.38-1.94-1.2-.72-.64-1.2-1.44-1.34-1.68-.14-.24-.01-.37.11-.49.11-.11.24-.28.36-.42.12-.14.16-.24.24-.4.08-.16.04-.3-.02-.42-.06-.12-.54-1.3-.74-1.78-.2-.46-.4-.4-.54-.4h-.46c-.16 0-.42.06-.64.3-.22.24-.84.82-.84 2 0 1.18.86 2.32.98 2.48.12.16 1.7 2.6 4.12 3.64.58.25 1.03.4 1.38.51.58.18 1.1.16 1.52.1.46-.07 1.42-.58 1.62-1.14.2-.56.2-1.04.14-1.14-.06-.1-.22-.16-.46-.28z"/>
-          </svg>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>WhatsApp Media Downloader</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <div class="app-container">
+      <!-- Header with Language Selector -->
+      <header class="app-header">
+        <div class="logo-title">
+          <div class="wpp-logo-wrapper">
+            <svg class="wpp-icon" viewBox="0 0 24 24" fill="currentColor">
+              <path
+                d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-5.46-4.45-9.92-9.91-9.92zm.03 16.75c-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a7.86 7.86 0 0 1-1.2-4.17c0-4.37 3.56-7.93 7.94-7.93 4.38 0 7.94 3.56 7.94 7.93 0 4.38-3.56 7.93-7.89 7.93zm4.35-5.94c-.24-.12-1.42-.7-1.64-.78-.22-.08-.38-.12-.54.12-.16.24-.62.78-.76.94-.14.16-.28.18-.52.06-.24-.12-1.02-.38-1.94-1.2-.72-.64-1.2-1.44-1.34-1.68-.14-.24-.01-.37.11-.49.11-.11.24-.28.36-.42.12-.14.16-.24.24-.4.08-.16.04-.3-.02-.42-.06-.12-.54-1.3-.74-1.78-.2-.46-.4-.4-.54-.4h-.46c-.16 0-.42.06-.64.3-.22.24-.84.82-.84 2 0 1.18.86 2.32.98 2.48.12.16 1.7 2.6 4.12 3.64.58.25 1.03.4 1.38.51.58.18 1.1.16 1.52.1.46-.07 1.42-.58 1.62-1.14.2-.56.2-1.04.14-1.14-.06-.1-.22-.16-.46-.28z"
+              />
+            </svg>
+          </div>
+          <div class="header-text">
+            <span class="app-name" id="i18n_appName">مُحمِّل وسائط واتساب</span>
+            <span class="app-version" id="i18n_liteBadge">v1.0 (Lite)</span>
+          </div>
         </div>
-        <div class="header-text">
-          <span class="app-name" id="i18n_appName">مُحمِّل وسائط واتساب</span>
-          <span class="app-version" id="i18n_liteBadge">v1.0 (Lite)</span>
-        </div>
-      </div>
 
-      <!-- Header Actions: Language & Settings -->
-      <div class="header-actions">
-        <div class="lang-selector-wrapper">
-          <span class="lang-globe-icon">🌐</span>
-          <select id="langSelect" class="lang-select" title="Change Language / تغيير اللغة">
-            <option value="ar">العربية</option>
-            <option value="en">English</option>
-            <option value="es">Español</option>
-            <option value="pt">Português (BR)</option>
-            <option value="hi">हिन्दी</option>
-            <option value="fil">Filipino</option>
-            <option value="id">Indonesia</option>
-            <option value="tr">Türkçe</option>
-            <option value="fr">Français</option>
-            <option value="de">Deutsch</option>
-            <option value="it">Italiano</option>
-            <option value="ru">Русский</option>
-            <option value="zh">简体中文</option>
-            <option value="ja">日本語</option>
-            <option value="ko">한국어</option>
-            <option value="ur">اردو</option>
-            <option value="fa">فارسی</option>
+        <!-- Header Actions: Language & Settings -->
+        <div class="header-actions">
+          <div class="lang-selector-wrapper">
+            <span class="lang-globe-icon">🌐</span>
+            <select id="langSelect" class="lang-select" title="Change Language / تغيير اللغة">
+              <option value="ar">العربية</option>
+              <option value="en">English</option>
+              <option value="es">Español</option>
+              <option value="pt">Português (BR)</option>
+              <option value="hi">हिन्दी</option>
+              <option value="fil">Filipino</option>
+              <option value="id">Indonesia</option>
+              <option value="tr">Türkçe</option>
+              <option value="fr">Français</option>
+              <option value="de">Deutsch</option>
+              <option value="it">Italiano</option>
+              <option value="ru">Русский</option>
+              <option value="zh">简体中文</option>
+              <option value="ja">日本語</option>
+              <option value="ko">한국어</option>
+              <option value="ur">اردو</option>
+              <option value="fa">فارسی</option>
+            </select>
+          </div>
+
+          <button
+            type="button"
+            class="header-icon-btn"
+            id="headerSettingsBtn"
+            title="In-Chat Settings / إعدادات زر الشات"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              class="header-gear-svg"
+            >
+              <path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z" />
+              <path
+                d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1Z"
+              />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- In-Chat Quick Scope Settings Popover (Floats cleanly without pushing content) -->
+      <div class="settings-popover" id="settingsPopover" style="display: none">
+        <div class="settings-popover-header">
+          <span class="settings-popover-title">
+            <span>⚙️</span>
+            <span id="i18n_settingsTitle">إعدادات الزر السريع في الشات</span>
+          </span>
+          <button type="button" class="settings-popover-close" id="settingsPopoverClose">✕</button>
+        </div>
+        <div class="scope-select-wrapper">
+          <select id="quickScopeSelect" class="styled-scope-select">
+            <option value="today" id="opt_today">اليوم فقط</option>
+            <option value="2days" id="opt_2days">آخر يومين (مع اليوم)</option>
+            <option value="3days" id="opt_3days">آخر 3 أيام (مع اليوم)</option>
+            <option value="7days" id="opt_7days">أسبوع (مع اليوم)</option>
           </select>
         </div>
+        <span class="section-hint" id="i18n_settingsHint"
+          >يحدد ما سيقوم زر الشات السريع بتحميله بنقرة واحدة</span
+        >
+      </div>
 
-        <button type="button" class="header-icon-btn" id="headerSettingsBtn" title="In-Chat Settings / إعدادات زر الشات">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="header-gear-svg">
-            <path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/>
-            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1Z"/>
+      <!-- Active Chat Box -->
+      <div class="chat-status-card" id="chatStatusCard">
+        <div class="chat-avatar" id="chatAvatar">
+          <svg viewBox="0 0 24 24" fill="currentColor" class="chat-avatar-svg">
+            <path
+              d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"
+            />
           </svg>
+        </div>
+        <div class="chat-status-info">
+          <span class="chat-status-label" id="i18n_chatLabel">المحادثة النشطة</span>
+          <span class="chat-status-name" id="chatName">جاري التحقق من واتساب...</span>
+        </div>
+        <div class="chat-status-dot" id="chatStatusDot"></div>
+      </div>
+
+      <!-- Media Types Selection -->
+      <div class="section-card">
+        <div class="section-header-compact">
+          <span class="section-title" id="i18n_mediaTypes">نوع الوسائط</span>
+          <span class="section-hint" id="i18n_mediaHint">الصور والمستندات محددة افتراضياً</span>
+        </div>
+        <div class="media-grid">
+          <label class="media-chip">
+            <input type="checkbox" id="type_image" checked />
+            <span class="chip-content">
+              <span class="chip-icon">🖼️</span>
+              <span class="chip-label" id="i18n_images">الصور</span>
+            </span>
+            <span class="chip-check">✓</span>
+          </label>
+          <label class="media-chip">
+            <input type="checkbox" id="type_document" checked />
+            <span class="chip-content">
+              <span class="chip-icon">📄</span>
+              <span class="chip-label" id="i18n_documents">المستندات</span>
+            </span>
+            <span class="chip-check">✓</span>
+          </label>
+          <label class="media-chip">
+            <input type="checkbox" id="type_video" />
+            <span class="chip-content">
+              <span class="chip-icon">🎥</span>
+              <span class="chip-label" id="i18n_videos">الفيديوهات</span>
+            </span>
+            <span class="chip-check">✓</span>
+          </label>
+          <label class="media-chip">
+            <input type="checkbox" id="type_audio" />
+            <span class="chip-content">
+              <span class="chip-icon">🎵</span>
+              <span class="chip-label" id="i18n_audio">الصوت</span>
+            </span>
+            <span class="chip-check">✓</span>
+          </label>
+          <label class="media-chip">
+            <input type="checkbox" id="type_ptt" />
+            <span class="chip-content">
+              <span class="chip-icon">🎙️</span>
+              <span class="chip-label" id="i18n_ptt">تسجيل صوتي</span>
+            </span>
+            <span class="chip-check">✓</span>
+          </label>
+          <label class="media-chip">
+            <input type="checkbox" id="type_sticker" />
+            <span class="chip-content">
+              <span class="chip-icon">🏷️</span>
+              <span class="chip-label" id="i18n_stickers">الملصقات</span>
+            </span>
+            <span class="chip-check">✓</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Date Range Section with Custom WhatsApp-style Calendar -->
+      <div class="section-card date-section-card">
+        <div class="section-header-compact">
+          <span class="section-title" id="i18n_dateRange">نطاق التاريخ</span>
+          <span class="date-summary-tag" id="dateSummaryTag">اليوم فقط</span>
+        </div>
+
+        <!-- Quick Preset Pills (4 options) -->
+        <div class="date-preset-pills">
+          <button type="button" class="preset-pill active" data-preset="today" id="pill_today">اليوم</button>
+          <button type="button" class="preset-pill" data-preset="yesterday" id="pill_yesterday">أمس</button>
+          <button
+            type="button"
+            class="preset-pill"
+            data-preset="todayAndYesterday"
+            id="pill_todayAndYesterday"
+          >
+            اليوم وأمس
+          </button>
+          <button type="button" class="preset-pill" data-preset="last7" id="pill_last7">آخر 7 أيام</button>
+        </div>
+
+        <!-- Entire Box is Clickable to open custom calendar -->
+        <div class="custom-date-trigger" id="customDateTrigger" title="انقر لتغيير التاريخ">
+          <div class="date-trigger-side">
+            <span class="trigger-label" id="i18n_from">من</span>
+            <span class="trigger-value" id="startDateDisplay">...</span>
+          </div>
+          <div class="trigger-arrow">←</div>
+          <div class="date-trigger-side">
+            <span class="trigger-label" id="i18n_to">إلى</span>
+            <span class="trigger-value" id="endDateDisplay">...</span>
+          </div>
+          <div class="trigger-icon-box">
+            <svg viewBox="0 0 24 24" fill="currentColor" class="trigger-cal-svg">
+              <path
+                d="M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V9h14v11zM7 11h5v5H7z"
+              />
+            </svg>
+          </div>
+        </div>
+
+        <!-- Embedded Custom Calendar Popup / Panel -->
+        <div class="custom-calendar-panel" id="calendarPanel" style="display: none">
+          <!-- Calendar Header -->
+          <div class="cal-nav-header">
+            <button type="button" class="cal-nav-btn" id="calPrevMonth" title="Previous">›</button>
+            <span class="cal-month-title" id="calMonthTitle">...</span>
+            <button type="button" class="cal-nav-btn" id="calNextMonth" title="Next">‹</button>
+          </div>
+
+          <!-- Weekday Headers -->
+          <div class="cal-weekdays" id="calWeekdaysRow"></div>
+
+          <!-- Days Grid -->
+          <div class="cal-days-grid" id="calDaysGrid"></div>
+
+          <!-- Calendar Footer -->
+          <div class="cal-footer">
+            <span class="cal-hint-text" id="calHintText">...</span>
+            <button type="button" class="cal-close-btn" id="calCloseBtn">إغلاق</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Progress / Status Box (Hidden by default) -->
+      <div class="progress-card" id="progressCard" style="display: none">
+        <div class="progress-header">
+          <span class="progress-title" id="progressStatusText">جاري التجهيز...</span>
+          <span class="progress-percent" id="progressPercentText">0%</span>
+        </div>
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" id="progressBarFill" style="width: 0%"></div>
+        </div>
+        <div class="progress-subtext" id="progressSubText">0 / 0</div>
+      </div>
+
+      <!-- Alert / Notice Box (Hidden by default) -->
+      <div class="alert-box" id="alertBox" style="display: none"></div>
+
+      <!-- Actions -->
+      <div class="action-buttons">
+        <button class="btn-primary" id="btnDownload">
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" />
+          </svg>
+          <span id="i18n_btnDownload">تحميل الوسائط (ZIP)</span>
+        </button>
+        <button class="btn-danger" id="btnStop" style="display: none">
+          <span id="i18n_btnStop">إيقاف التحميل</span>
         </button>
       </div>
-    </header>
 
-    <!-- In-Chat Quick Scope Settings Popover (Floats cleanly without pushing content) -->
-    <div class="settings-popover" id="settingsPopover" style="display: none;">
-      <div class="settings-popover-header">
-        <span class="settings-popover-title">
-          <span>⚙️</span>
-          <span id="i18n_settingsTitle">إعدادات الزر السريع في الشات</span>
-        </span>
-        <button type="button" class="settings-popover-close" id="settingsPopoverClose">✕</button>
-      </div>
-      <div class="scope-select-wrapper">
-        <select id="quickScopeSelect" class="styled-scope-select">
-          <option value="today" id="opt_today">اليوم فقط</option>
-          <option value="2days" id="opt_2days">آخر يومين (مع اليوم)</option>
-          <option value="3days" id="opt_3days">آخر 3 أيام (مع اليوم)</option>
-          <option value="7days" id="opt_7days">أسبوع (مع اليوم)</option>
-        </select>
-      </div>
-      <span class="section-hint" id="i18n_settingsHint">يحدد ما سيقوم زر الشات السريع بتحميله بنقرة واحدة</span>
-    </div>
-
-    <!-- Active Chat Box -->
-    <div class="chat-status-card" id="chatStatusCard">
-      <div class="chat-avatar" id="chatAvatar">
-        <svg viewBox="0 0 24 24" fill="currentColor" class="chat-avatar-svg">
-          <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
-        </svg>
-      </div>
-      <div class="chat-status-info">
-        <span class="chat-status-label" id="i18n_chatLabel">المحادثة النشطة</span>
-        <span class="chat-status-name" id="chatName">جاري التحقق من واتساب...</span>
-      </div>
-      <div class="chat-status-dot" id="chatStatusDot"></div>
-    </div>
-
-    <!-- Media Types Selection -->
-    <div class="section-card">
-      <div class="section-header-compact">
-        <span class="section-title" id="i18n_mediaTypes">نوع الوسائط</span>
-        <span class="section-hint" id="i18n_mediaHint">الصور والمستندات محددة افتراضياً</span>
-      </div>
-      <div class="media-grid">
-        <label class="media-chip">
-          <input type="checkbox" id="type_image" checked>
-          <span class="chip-content">
-            <span class="chip-icon">🖼️</span>
-            <span class="chip-label" id="i18n_images">الصور</span>
-          </span>
-          <span class="chip-check">✓</span>
-        </label>
-        <label class="media-chip">
-          <input type="checkbox" id="type_document" checked>
-          <span class="chip-content">
-            <span class="chip-icon">📄</span>
-            <span class="chip-label" id="i18n_documents">المستندات</span>
-          </span>
-          <span class="chip-check">✓</span>
-        </label>
-        <label class="media-chip">
-          <input type="checkbox" id="type_video">
-          <span class="chip-content">
-            <span class="chip-icon">🎥</span>
-            <span class="chip-label" id="i18n_videos">الفيديوهات</span>
-          </span>
-          <span class="chip-check">✓</span>
-        </label>
-        <label class="media-chip">
-          <input type="checkbox" id="type_audio">
-          <span class="chip-content">
-            <span class="chip-icon">🎵</span>
-            <span class="chip-label" id="i18n_audio">الصوت</span>
-          </span>
-          <span class="chip-check">✓</span>
-        </label>
-        <label class="media-chip">
-          <input type="checkbox" id="type_ptt">
-          <span class="chip-content">
-            <span class="chip-icon">🎙️</span>
-            <span class="chip-label" id="i18n_ptt">تسجيل صوتي</span>
-          </span>
-          <span class="chip-check">✓</span>
-        </label>
-        <label class="media-chip">
-          <input type="checkbox" id="type_sticker">
-          <span class="chip-content">
-            <span class="chip-icon">🏷️</span>
-            <span class="chip-label" id="i18n_stickers">الملصقات</span>
-          </span>
-          <span class="chip-check">✓</span>
-        </label>
+      <!-- Buy Me A Coffee Button (Exact official styling) -->
+      <div class="bmc-container">
+        <a
+          href="https://buymeacoffee.com/ksa402"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="bmc-btn"
+          id="bmcBtn"
+          title="Support the developer!"
+        >
+          <span class="bmc-icon">☕</span>
+          <span class="bmc-text">Buy me a coffee</span>
+        </a>
       </div>
     </div>
 
-    <!-- Date Range Section with Custom WhatsApp-style Calendar -->
-    <div class="section-card date-section-card">
-      <div class="section-header-compact">
-        <span class="section-title" id="i18n_dateRange">نطاق التاريخ</span>
-        <span class="date-summary-tag" id="dateSummaryTag">اليوم فقط</span>
-      </div>
-
-      <!-- Quick Preset Pills (4 options) -->
-      <div class="date-preset-pills">
-        <button type="button" class="preset-pill active" data-preset="today" id="pill_today">اليوم</button>
-        <button type="button" class="preset-pill" data-preset="yesterday" id="pill_yesterday">أمس</button>
-        <button type="button" class="preset-pill" data-preset="todayAndYesterday" id="pill_todayAndYesterday">اليوم وأمس</button>
-        <button type="button" class="preset-pill" data-preset="last7" id="pill_last7">آخر 7 أيام</button>
-      </div>
-
-      <!-- Entire Box is Clickable to open custom calendar -->
-      <div class="custom-date-trigger" id="customDateTrigger" title="انقر لتغيير التاريخ">
-        <div class="date-trigger-side">
-          <span class="trigger-label" id="i18n_from">من</span>
-          <span class="trigger-value" id="startDateDisplay">...</span>
-        </div>
-        <div class="trigger-arrow">←</div>
-        <div class="date-trigger-side">
-          <span class="trigger-label" id="i18n_to">إلى</span>
-          <span class="trigger-value" id="endDateDisplay">...</span>
-        </div>
-        <div class="trigger-icon-box">
-          <svg viewBox="0 0 24 24" fill="currentColor" class="trigger-cal-svg">
-            <path d="M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V9h14v11zM7 11h5v5H7z"/>
-          </svg>
-        </div>
-      </div>
-
-      <!-- Embedded Custom Calendar Popup / Panel -->
-      <div class="custom-calendar-panel" id="calendarPanel" style="display: none;">
-        <!-- Calendar Header -->
-        <div class="cal-nav-header">
-          <button type="button" class="cal-nav-btn" id="calPrevMonth" title="Previous">›</button>
-          <span class="cal-month-title" id="calMonthTitle">...</span>
-          <button type="button" class="cal-nav-btn" id="calNextMonth" title="Next">‹</button>
-        </div>
-
-        <!-- Weekday Headers -->
-        <div class="cal-weekdays" id="calWeekdaysRow"></div>
-
-        <!-- Days Grid -->
-        <div class="cal-days-grid" id="calDaysGrid"></div>
-
-        <!-- Calendar Footer -->
-        <div class="cal-footer">
-          <span class="cal-hint-text" id="calHintText">...</span>
-          <button type="button" class="cal-close-btn" id="calCloseBtn">إغلاق</button>
-        </div>
-      </div>
-    </div>
-
-
-
-    <!-- Progress / Status Box (Hidden by default) -->
-    <div class="progress-card" id="progressCard" style="display: none;">
-      <div class="progress-header">
-        <span class="progress-title" id="progressStatusText">جاري التجهيز...</span>
-        <span class="progress-percent" id="progressPercentText">0%</span>
-      </div>
-      <div class="progress-bar-bg">
-        <div class="progress-bar-fill" id="progressBarFill" style="width: 0%;"></div>
-      </div>
-      <div class="progress-subtext" id="progressSubText">0 / 0</div>
-    </div>
-
-    <!-- Alert / Notice Box (Hidden by default) -->
-    <div class="alert-box" id="alertBox" style="display: none;"></div>
-
-    <!-- Actions -->
-    <div class="action-buttons">
-      <button class="btn-primary" id="btnDownload">
-        <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>
-        </svg>
-        <span id="i18n_btnDownload">تحميل الوسائط (ZIP)</span>
-      </button>
-      <button class="btn-danger" id="btnStop" style="display: none;">
-        <span id="i18n_btnStop">إيقاف التحميل</span>
-      </button>
-    </div>
-
-    <!-- Buy Me A Coffee Button (Exact official styling) -->
-    <div class="bmc-container">
-      <a href="https://buymeacoffee.com/ksa402" target="_blank" rel="noopener noreferrer" class="bmc-btn" id="bmcBtn" title="Support the developer!">
-        <span class="bmc-icon">☕</span>
-        <span class="bmc-text">Buy me a coffee</span>
-      </a>
-    </div>
-  </div>
-
-  <script src="../shared/i18n.js"></script>
-  <script src="popup.js"></script>
-</body>
+    <script src="../shared/i18n.js"></script>
+    <script src="popup.js"></script>
+  </body>
 </html>

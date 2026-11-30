@@ -2,10 +2,10 @@
  * WhatsApp Media Downloader (Lite): content script.
  */
 
-(function() {
+(function () {
   'use strict';
 
-  let activeLang = (typeof window.WPP_DETECT_LANG === 'function' ? window.WPP_DETECT_LANG() : 'en');
+  let activeLang = typeof window.WPP_DETECT_LANG === 'function' ? window.WPP_DETECT_LANG() : 'en';
   let activeScope = 'today';
   try {
     activeScope = localStorage.getItem('wpp_popup_scope') || 'today';
@@ -24,14 +24,14 @@
   }
 
   function injectScript(relPath) {
-    return new Promise(function(resolve, reject) {
+    return new Promise(function (resolve, reject) {
       try {
         var script = document.createElement('script');
         script.src = chrome.runtime.getURL(relPath);
-        script.onload = function() {
+        script.onload = function () {
           resolve();
         };
-        script.onerror = function(err) {
+        script.onerror = function (err) {
           reject(err);
         };
         (document.head || document.documentElement).appendChild(script);
@@ -183,7 +183,7 @@
 
     const settingsBtn = document.getElementById('wppChatSettingsBtn');
     if (settingsBtn) {
-      settingsBtn.title = (activeLang === 'ar' ? 'إعدادات التحميل' : 'Download Settings');
+      settingsBtn.title = activeLang === 'ar' ? 'إعدادات التحميل' : 'Download Settings';
     }
   }
 
@@ -215,7 +215,7 @@
       video: false,
       audio: false,
       ptt: false,
-      sticker: false
+      sticker: false,
     };
 
     try {
@@ -228,15 +228,18 @@
       }
     } catch (e) {}
 
-    window.postMessage({
-      source: 'WPP_BRIDGE_CONTENT',
-      action: 'START_DOWNLOAD',
-      data: {
-        types: downloadTypes,
-        startDate: start.getTime(),
-        endDate: endOfToday.getTime()
-      }
-    }, '*');
+    window.postMessage(
+      {
+        source: 'WPP_BRIDGE_CONTENT',
+        action: 'START_DOWNLOAD',
+        data: {
+          types: downloadTypes,
+          startDate: start.getTime(),
+          endDate: endOfToday.getTime(),
+        },
+      },
+      '*',
+    );
   }
 
   function injectHeaderControls() {
@@ -277,14 +280,14 @@
     settingsBtn.id = 'wppChatSettingsBtn';
     settingsBtn.className = 'wpp-chat-settings-btn';
     settingsBtn.type = 'button';
-    settingsBtn.title = (activeLang === 'ar' ? 'إعدادات التحميل' : 'Download Settings');
+    settingsBtn.title = activeLang === 'ar' ? 'إعدادات التحميل' : 'Download Settings';
     settingsBtn.innerHTML = `
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" class="wpp-settings-svg">
         <path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/>
         <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1Z"/>
       </svg>
     `;
-    settingsBtn.addEventListener('click', function(e) {
+    settingsBtn.addEventListener('click', function (e) {
       e.stopPropagation();
       if (window.WPP_MODAL) {
         window.WPP_MODAL.toggle();
@@ -305,11 +308,11 @@
   // Connect modal callbacks
   function setupModalCallbacks() {
     if (window.WPP_MODAL) {
-      window.WPP_MODAL.onScopeChanged = function(newScope) {
+      window.WPP_MODAL.onScopeChanged = function (newScope) {
         activeScope = newScope;
         resetTodayButton();
       };
-      window.WPP_MODAL.onLanguageChanged = function(newLang) {
+      window.WPP_MODAL.onLanguageChanged = function (newLang) {
         activeLang = newLang;
         resetTodayButton();
       };
@@ -318,13 +321,13 @@
   setupModalCallbacks();
   setTimeout(setupModalCallbacks, 1000);
 
-  const observer = new MutationObserver(function() {
+  const observer = new MutationObserver(function () {
     injectHeaderControls();
   });
 
   observer.observe(document.body, {
     childList: true,
-    subtree: true
+    subtree: true,
   });
 
   setInterval(injectHeaderControls, 1500);
@@ -332,12 +335,14 @@
   // -------------------------------------------------------------
   // MESSAGE MEDIATION (Popup Toolbar <-> Page)
   // -------------------------------------------------------------
-  chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
+  chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
     if (request && request.source === 'WPP_POPUP') {
       if (request.action === 'SET_POPUP_SCOPE') {
         if (request.data && request.data.scope) {
           activeScope = request.data.scope;
-          try { localStorage.setItem('wpp_popup_scope', activeScope); } catch(e) {}
+          try {
+            localStorage.setItem('wpp_popup_scope', activeScope);
+          } catch (e) {}
           resetTodayButton();
         }
       }
@@ -348,18 +353,21 @@
           resetTodayButton();
         }
       }
-      window.postMessage({
-        source: 'WPP_BRIDGE_CONTENT',
-        action: request.action,
-        data: request.data || {}
-      }, '*');
+      window.postMessage(
+        {
+          source: 'WPP_BRIDGE_CONTENT',
+          action: request.action,
+          data: request.data || {},
+        },
+        '*',
+      );
       sendResponse({ received: true });
     }
     return true;
   });
 
   // Handle events from page bridge (wa-bridge.js)
-  window.addEventListener('message', function(event) {
+  window.addEventListener('message', function (event) {
     if (event.source !== window || !event.data || event.data.source !== 'WPP_BRIDGE_PAGE') {
       return;
     }
@@ -381,7 +389,10 @@
           break;
         }
         case 'DOWNLOAD_PROGRESS': {
-          setButtonState('busy', (data.current || 0) + '/' + (data.total || 0) + ' (' + (data.percent || 0) + '%)');
+          setButtonState(
+            'busy',
+            (data.current || 0) + '/' + (data.total || 0) + ' (' + (data.percent || 0) + '%)',
+          );
           break;
         }
         case 'DOWNLOAD_STATUS': {
@@ -417,7 +428,7 @@
       chrome.runtime.sendMessage({
         source: 'WPP_PAGE_EVENT',
         action: action,
-        data: data
+        data: data,
       });
     } catch (e) {
       // Popup closed

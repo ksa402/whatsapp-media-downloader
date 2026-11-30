@@ -2,7 +2,7 @@
  * WhatsApp Media Downloader (Lite): in-page settings and download dialog.
  */
 
-(function(global) {
+(function (global) {
   'use strict';
 
   let hostEl = null;
@@ -20,7 +20,8 @@
   let isDownloading = false;
   let activeChat = null;
 
-  const CSS_STYLES = "/* WhatsApp Media Downloader (Lite) - Multi-Language & Buy Me a Coffee */\n\n:host, :root, body, .wpp-modal-container {\n  /* Default: Modern WhatsApp Dark Theme (Crisp, High Contrast) */\n  --bg-app: #111b21;\n  --bg-card: #202c33;\n  --bg-card-subtle: #182229;\n  --bg-input: #2a3942;\n  --text-main: #e9edef;\n  --text-muted: #8696a0;\n  --border-color: #2a3942;\n  --border-focus: #00a884;\n  --primary: #00a884;\n  --primary-hover: #02c39a;\n  --primary-bg: rgba(0, 168, 132, 0.18);\n  --primary-glow: rgba(0, 168, 132, 0.35);\n  --danger: #ea4335;\n  --danger-hover: #ff5242;\n  --danger-bg: rgba(234, 67, 53, 0.18);\n  --chip-bg: #182229;\n  --chip-border: #2a3942;\n  --chip-text: #d1d7db;\n  --pill-bg: #182229;\n  --pill-text: #8696a0;\n  --pill-active-bg: #00a884;\n  --pill-active-text: #ffffff;\n  --radius-sm: 8px;\n  --radius-md: 12px;\n  --radius-lg: 16px;\n  --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.25);\n  --cal-range-bg: rgba(0, 168, 132, 0.25);\n}\n\n:host(.light), .light, body.light, .wpp-modal-container.light {\n  --bg-app: #f0f2f5;\n  --bg-card: #ffffff;\n  --bg-card-subtle: #f8fafc;\n  --bg-input: #ffffff;\n  --text-main: #111b21;\n  --text-muted: #667781;\n  --border-color: #e2e8f0;\n  --border-focus: #00a884;\n  --primary: #00a884;\n  --primary-hover: #008f6f;\n  --primary-bg: rgba(0, 168, 132, 0.1);\n  --primary-glow: rgba(0, 168, 132, 0.25);\n  --danger: #ea4335;\n  --danger-hover: #d33828;\n  --danger-bg: rgba(234, 67, 53, 0.1);\n  --chip-bg: #f8fafc;\n  --chip-border: #e2e8f0;\n  --chip-text: #334155;\n  --pill-bg: #e2e8f0;\n  --pill-text: #475569;\n  --pill-active-bg: #00a884;\n  --pill-active-text: #ffffff;\n  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.05);\n  --cal-range-bg: #dcf8c6;\n}\n\n* {\n  box-sizing: border-box;\n  margin: 0;\n  padding: 0;\n  font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif;\n  user-select: none;\n}\n\nbody {\n  width: 360px;\n  background-color: var(--bg-app);\n  color: var(--text-main);\n  font-size: 13px;\n  line-height: 1.4;\n  overflow-x: hidden;\n}\n\n.app-container {\n  padding: 12px;\n  display: flex;\n  flex-direction: column;\n  gap: 10px;\n  position: relative;\n}\n\n/* Header */\n.app-header {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n}\n\n.logo-title {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n}\n\n.wpp-logo-wrapper {\n  width: 32px;\n  height: 32px;\n  background: var(--primary-bg);\n  border-radius: 50%;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  border: 1px solid rgba(0, 168, 132, 0.25);\n}\n\n.wpp-icon {\n  width: 18px;\n  height: 18px;\n  color: var(--primary);\n}\n\n.header-text {\n  display: flex;\n  flex-direction: column;\n}\n\n.app-name {\n  font-size: 13.5px;\n  font-weight: 700;\n  color: var(--text-main);\n}\n\n.app-version {\n  font-size: 10px;\n  color: var(--text-muted);\n  font-weight: 500;\n}\n\n/* Language Selector */\n.lang-selector-wrapper {\n  display: flex;\n  align-items: center;\n  gap: 4px;\n  background: var(--bg-card);\n  border: 1px solid var(--border-color);\n  padding: 2px 6px;\n  border-radius: 20px;\n  box-shadow: var(--shadow-sm);\n}\n\n.lang-globe-icon {\n  font-size: 13px;\n}\n\n.lang-select {\n  background: transparent;\n  color: var(--text-main);\n  border: none;\n  font-size: 11px;\n  font-weight: 600;\n  outline: none;\n  cursor: pointer;\n  padding: 2px 0;\n}\n\n.lang-select option {\n  background: var(--bg-card);\n  color: var(--text-main);\n}\n\n/* Chat Status Card */\n.chat-status-card {\n  display: flex;\n  align-items: center;\n  gap: 12px;\n  background-color: var(--bg-card);\n  border: 1px solid var(--border-color);\n  border-radius: var(--radius-md);\n  padding: 10px 14px;\n  box-shadow: var(--shadow-sm);\n}\n\n.chat-avatar {\n  width: 36px;\n  height: 36px;\n  background-color: var(--bg-card-subtle);\n  border: 1px solid var(--border-color);\n  border-radius: 50%;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  flex-shrink: 0;\n}\n\n.chat-avatar-svg {\n  width: 20px;\n  height: 20px;\n  color: var(--text-muted);\n}\n\n.chat-status-info {\n  display: flex;\n  flex-direction: column;\n  flex: 1;\n  min-width: 0;\n}\n\n.chat-status-label {\n  font-size: 10.5px;\n  color: var(--text-muted);\n  font-weight: 500;\n}\n\n.chat-status-name {\n  font-size: 13.5px;\n  font-weight: 600;\n  color: var(--text-main);\n  white-space: nowrap;\n  overflow: hidden;\n  text-overflow: ellipsis;\n}\n\n.chat-status-dot {\n  width: 8px;\n  height: 8px;\n  border-radius: 50%;\n  background-color: #eab308;\n  flex-shrink: 0;\n  box-shadow: 0 0 0 2px var(--bg-card);\n}\n\n.chat-status-dot.active {\n  background-color: var(--primary);\n  box-shadow: 0 0 6px var(--primary);\n}\n\n/* Section Cards */\n.section-card {\n  background-color: var(--bg-card);\n  border: 1px solid var(--border-color);\n  border-radius: var(--radius-md);\n  padding: 12px;\n  box-shadow: var(--shadow-sm);\n}\n\n.section-header-compact {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  margin-bottom: 10px;\n}\n\n.section-title {\n  font-size: 12.5px;\n  font-weight: 700;\n  color: var(--text-main);\n}\n\n.section-hint {\n  font-size: 10.5px;\n  color: var(--text-muted);\n}\n\n/* Media Grid */\n.media-grid {\n  display: grid;\n  grid-template-columns: 1fr 1fr;\n  gap: 8px;\n}\n\n.media-chip {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  background: var(--chip-bg);\n  border: 1px solid var(--chip-border);\n  border-radius: var(--radius-sm);\n  padding: 8px 10px;\n  cursor: pointer;\n  transition: all 0.15s ease;\n}\n\n.media-chip input[type=\"checkbox\"] {\n  display: none;\n}\n\n.chip-content {\n  display: flex;\n  align-items: center;\n  gap: 7px;\n}\n\n.chip-icon {\n  font-size: 14px;\n}\n\n.chip-label {\n  font-size: 12px;\n  font-weight: 500;\n  color: var(--chip-text);\n}\n\n.chip-check {\n  font-size: 11px;\n  font-weight: 700;\n  color: transparent;\n  width: 18px;\n  height: 18px;\n  border-radius: 4px;\n  border: 1.5px solid var(--chip-border);\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  transition: all 0.15s ease;\n}\n\n.media-chip:has(input:checked) {\n  background: var(--primary-bg);\n  border-color: var(--primary);\n}\n\n.media-chip:has(input:checked) .chip-label {\n  color: var(--primary);\n  font-weight: 600;\n}\n\n.media-chip:has(input:checked) .chip-check {\n  background: var(--primary);\n  border-color: var(--primary);\n  color: #ffffff;\n}\n\n/* Date Range Section */\n.date-section-card {\n  display: flex;\n  flex-direction: column;\n  gap: 10px;\n}\n\n.date-summary-tag {\n  font-size: 11px;\n  font-weight: 600;\n  color: var(--primary);\n  background: var(--primary-bg);\n  padding: 2px 8px;\n  border-radius: 12px;\n  border: 1px solid rgba(0, 168, 132, 0.25);\n}\n\n/* Preset Pills (4 requested options) */\n.date-preset-pills {\n  display: grid;\n  grid-template-columns: repeat(4, 1fr);\n  gap: 5px;\n  background: var(--bg-card-subtle);\n  padding: 4px;\n  border-radius: 8px;\n  border: 1px solid var(--border-color);\n}\n\n.preset-pill {\n  padding: 6px 2px;\n  font-size: 10.5px;\n  font-weight: 600;\n  text-align: center;\n  border: none;\n  background: transparent;\n  color: var(--pill-text);\n  border-radius: 6px;\n  cursor: pointer;\n  transition: all 0.15s ease;\n  white-space: nowrap;\n}\n\n.preset-pill:hover:not(.active) {\n  background: rgba(0, 168, 132, 0.08);\n  color: var(--primary);\n}\n\n.preset-pill.active {\n  background: var(--pill-active-bg);\n  color: var(--pill-active-text);\n  box-shadow: 0 1px 4px rgba(0, 168, 132, 0.35);\n}\n\n/* Custom Clickable Date Trigger Box */\n.custom-date-trigger {\n  display: flex;\n  align-items: center;\n  background: var(--bg-card-subtle);\n  border: 1px solid var(--border-color);\n  border-radius: var(--radius-sm);\n  padding: 8px 12px;\n  cursor: pointer;\n  transition: all 0.2s ease;\n}\n\n.custom-date-trigger:hover {\n  border-color: var(--primary);\n  background: var(--primary-bg);\n}\n\n.date-trigger-side {\n  flex: 1;\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n}\n\n.trigger-label {\n  font-size: 10px;\n  color: var(--text-muted);\n  font-weight: 600;\n}\n\n.trigger-value {\n  font-size: 12px;\n  font-weight: 700;\n  color: var(--text-main);\n}\n\n.trigger-arrow {\n  padding: 0 10px;\n  color: var(--text-muted);\n  font-size: 14px;\n  font-weight: 700;\n}\n\n.trigger-icon-box {\n  width: 28px;\n  height: 28px;\n  border-radius: 6px;\n  background: var(--primary-bg);\n  display: flex;\n  align-items: center;\n  justify-content: center;\n}\n\n.trigger-cal-svg {\n  width: 16px;\n  height: 16px;\n  color: var(--primary);\n}\n\n/* Embedded WhatsApp-styled Custom Calendar Panel */\n.custom-calendar-panel {\n  background: var(--bg-input);\n  border: 1px solid var(--border-color);\n  border-radius: var(--radius-md);\n  padding: 12px;\n  display: flex;\n  flex-direction: column;\n  gap: 10px;\n  animation: fadeIn 0.2s ease;\n  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);\n}\n\n.cal-nav-header {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n}\n\n.cal-month-title {\n  font-size: 13px;\n  font-weight: 700;\n  color: var(--text-main);\n}\n\n.cal-nav-btn {\n  width: 28px;\n  height: 28px;\n  border-radius: 6px;\n  background: var(--bg-card-subtle);\n  border: 1px solid var(--border-color);\n  color: var(--text-main);\n  font-size: 16px;\n  font-weight: 700;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  cursor: pointer;\n  transition: all 0.15s ease;\n}\n\n.cal-nav-btn:hover {\n  background: var(--primary);\n  color: #ffffff;\n  border-color: var(--primary);\n}\n\n.cal-weekdays {\n  display: grid;\n  grid-template-columns: repeat(7, 1fr);\n  text-align: center;\n  font-size: 11px;\n  font-weight: 600;\n  color: var(--text-muted);\n  padding-bottom: 4px;\n  border-bottom: 1px solid var(--border-color);\n}\n\n.cal-days-grid {\n  display: grid;\n  grid-template-columns: repeat(7, 1fr);\n  gap: 2px;\n}\n\n.cal-day-cell {\n  height: 32px;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  font-size: 12px;\n  font-weight: 600;\n  color: var(--text-main);\n  border-radius: 6px;\n  cursor: pointer;\n  transition: all 0.15s ease;\n}\n\n.cal-day-cell:hover:not(.disabled) {\n  background: var(--primary-bg);\n  color: var(--primary);\n}\n\n.cal-day-cell.other-month {\n  color: var(--text-muted);\n  opacity: 0.35;\n}\n\n.cal-day-cell.today {\n  border: 1px solid var(--primary);\n}\n\n.cal-day-cell.range-start,\n.cal-day-cell.range-end {\n  background: var(--primary) !important;\n  color: #ffffff !important;\n  font-weight: 700;\n}\n\n.cal-day-cell.in-range {\n  background: var(--cal-range-bg);\n  color: var(--primary);\n  border-radius: 0;\n}\n\n.cal-footer {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  padding-top: 6px;\n  border-top: 1px solid var(--border-color);\n}\n\n.cal-hint-text {\n  font-size: 11px;\n  color: var(--text-muted);\n}\n\n.cal-close-btn {\n  background: var(--bg-card-subtle);\n  border: 1px solid var(--border-color);\n  color: var(--text-main);\n  padding: 4px 10px;\n  border-radius: 6px;\n  font-size: 11.5px;\n  font-weight: 600;\n  cursor: pointer;\n  transition: all 0.15s ease;\n}\n\n.cal-close-btn:hover {\n  background: var(--primary);\n  color: #ffffff;\n  border-color: var(--primary);\n}\n\n/* Progress Card */\n.progress-card {\n  background-color: var(--bg-card);\n  border: 1px solid var(--border-color);\n  border-radius: var(--radius-md);\n  padding: 12px;\n  box-shadow: var(--shadow-sm);\n}\n\n.progress-header {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n  margin-bottom: 8px;\n}\n\n.progress-title {\n  font-size: 12px;\n  font-weight: 600;\n  color: var(--text-main);\n}\n\n.progress-percent {\n  font-size: 13px;\n  font-weight: 700;\n  color: var(--primary);\n}\n\n.progress-bar-bg {\n  background-color: var(--bg-card-subtle);\n  border-radius: 6px;\n  height: 8px;\n  overflow: hidden;\n  margin-bottom: 6px;\n  border: 1px solid var(--border-color);\n}\n\n.progress-bar-fill {\n  background: linear-gradient(90deg, #008f6f, #00a884);\n  height: 100%;\n  border-radius: 6px;\n  transition: width 0.2s ease;\n}\n\n.progress-subtext {\n  font-size: 11px;\n  color: var(--text-muted);\n}\n\n/* Alerts */\n.alert-box {\n  padding: 10px 12px;\n  border-radius: var(--radius-sm);\n  font-size: 12px;\n  line-height: 1.4;\n  animation: fadeIn 0.2s ease;\n}\n\n@keyframes fadeIn {\n  from { opacity: 0; transform: translateY(-3px); }\n  to { opacity: 1; transform: translateY(0); }\n}\n\n.alert-box.info {\n  background: var(--primary-bg);\n  color: var(--primary);\n  border: 1px solid rgba(0, 168, 132, 0.3);\n}\n\n.alert-box.error {\n  background: var(--danger-bg);\n  color: var(--danger);\n  border: 1px solid rgba(234, 67, 53, 0.3);\n}\n\n/* Action Buttons */\n.action-buttons {\n  display: flex;\n  flex-direction: column;\n  gap: 8px;\n}\n\n.btn-primary {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  gap: 8px;\n  background: linear-gradient(135deg, #00a884, #008f6f);\n  color: #ffffff;\n  border: none;\n  border-radius: var(--radius-sm);\n  padding: 12px 18px;\n  font-size: 14px;\n  font-weight: 700;\n  cursor: pointer;\n  box-shadow: 0 3px 8px rgba(0, 168, 132, 0.35);\n  transition: all 0.2s ease;\n}\n\n.btn-primary:hover:not(:disabled) {\n  background: linear-gradient(135deg, #02b690, #009977);\n  box-shadow: 0 4px 12px rgba(0, 168, 132, 0.45);\n  transform: translateY(-1px);\n}\n\n.btn-primary:active:not(:disabled) {\n  transform: translateY(0);\n}\n\n.btn-primary:disabled {\n  opacity: 0.5;\n  cursor: not-allowed;\n  transform: none;\n  box-shadow: none;\n}\n\n.btn-danger {\n  background-color: var(--danger-bg);\n  color: var(--danger);\n  border: 1px solid rgba(234, 67, 53, 0.3);\n  border-radius: var(--radius-sm);\n  padding: 10px 14px;\n  font-size: 13px;\n  font-weight: 600;\n  cursor: pointer;\n  transition: all 0.2s ease;\n}\n\n.btn-danger:hover {\n  background-color: var(--danger);\n  color: #ffffff;\n}\n\n.btn-icon {\n  width: 17px;\n  height: 17px;\n}\n\n/* Buy Me A Coffee Official Button Styling */\n.bmc-container {\n  display: flex;\n  justify-content: center;\n  padding-top: 4px;\n}\n\n.bmc-btn {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  gap: 8px;\n  background-color: #FFDD00 !important;\n  color: #000000 !important;\n  border: 1px solid #000000 !important;\n  padding: 7px 18px !important;\n  border-radius: 8px !important;\n  font-family: 'Cookie', cursive, -apple-system, BlinkMacSystemFont, sans-serif !important;\n  font-size: 16px !important;\n  font-weight: 700 !important;\n  text-decoration: none !important;\n  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15) !important;\n  transition: all 0.2s ease !important;\n  cursor: pointer !important;\n  width: 100%;\n  text-align: center;\n}\n\n.bmc-btn:hover {\n  background-color: #ffea4c !important;\n  transform: translateY(-1px) !important;\n  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25) !important;\n}\n\n.bmc-btn:active {\n  transform: translateY(0) !important;\n}\n\n.bmc-icon {\n  font-size: 18px !important;\n  line-height: 1 !important;\n}\n\n.bmc-text {\n  letter-spacing: 0.3px !important;\n}\n\n\n/* In-Chat Scope Settings Styling */\n.scope-select-wrapper {\n  margin-top: 4px;\n}\n\n.styled-scope-select {\n  width: 100%;\n  background-color: var(--bg-card-subtle);\n  color: var(--text-main);\n  border: 1px solid var(--border-color);\n  border-radius: var(--radius-sm);\n  padding: 8px 12px;\n  font-size: 12.5px;\n  font-weight: 600;\n  outline: none;\n  cursor: pointer;\n  transition: all 0.2s ease;\n}\n\n.styled-scope-select:focus {\n  border-color: var(--primary);\n  box-shadow: 0 0 0 2px var(--primary-glow);\n}\n\n.styled-scope-select option {\n  background-color: var(--bg-card);\n  color: var(--text-main);\n}\n\n/* Header Actions & Settings Popover */\n.header-actions {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n}\n\n.header-icon-btn {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  width: 28px;\n  height: 28px;\n  background: var(--bg-card);\n  border: 1px solid var(--border-color);\n  border-radius: 50%;\n  color: var(--text-muted);\n  cursor: pointer;\n  transition: all 0.2s ease;\n  box-shadow: var(--shadow-sm);\n  padding: 0;\n  outline: none;\n}\n\n.header-icon-btn:hover,\n.header-icon-btn.active {\n  background: var(--primary-bg);\n  border-color: var(--primary);\n  color: var(--primary);\n  transform: rotate(30deg);\n}\n\n.header-gear-svg {\n  width: 15px;\n  height: 15px;\n  stroke: currentColor;\n}\n\n.settings-popover {\n  position: absolute;\n  top: 48px;\n  left: 12px;\n  right: 12px;\n  background: var(--bg-card);\n  border: 1px solid var(--border-focus);\n  border-radius: var(--radius-md);\n  padding: 12px 14px;\n  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);\n  z-index: 200;\n  display: flex;\n  flex-direction: column;\n  gap: 8px;\n  animation: popoverFadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);\n}\n\n@keyframes popoverFadeIn {\n  from {\n    opacity: 0;\n    transform: translateY(-6px);\n  }\n  to {\n    opacity: 1;\n    transform: translateY(0);\n  }\n}\n\n.settings-popover-header {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n}\n\n.settings-popover-title {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  font-size: 12px;\n  font-weight: 700;\n  color: var(--text-main);\n}\n\n.settings-popover-close {\n  background: transparent;\n  border: none;\n  color: var(--text-muted);\n  font-size: 14px;\n  cursor: pointer;\n  padding: 2px 6px;\n  border-radius: 4px;\n  line-height: 1;\n}\n\n.settings-popover-close:hover {\n  background: rgba(234, 67, 53, 0.15);\n  color: #ea4335;\n}\n\n\n\n  .wpp-modal-backdrop {\n    position: fixed;\n    inset: 0;\n    background: rgba(11, 20, 26, 0.7);\n    backdrop-filter: blur(4px);\n    -webkit-backdrop-filter: blur(4px);\n    z-index: 999999;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    padding: 16px;\n    opacity: 0;\n    visibility: hidden;\n    transition: opacity 0.2s ease, visibility 0.2s ease;\n  }\n  .wpp-modal-backdrop.visible {\n    opacity: 1;\n    visibility: visible;\n  }\n  .wpp-modal-container {\n    background-color: var(--bg-app);\n    color: var(--text-main);\n    width: 100%;\n    max-width: 380px;\n    max-height: 90vh;\n    border-radius: 16px;\n    border: 1px solid var(--border-color);\n    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);\n    display: flex;\n    flex-direction: column;\n    overflow: hidden;\n    position: relative;\n    transform: scale(0.94);\n    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);\n    font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif;\n    font-size: 13px;\n    line-height: 1.4;\n    user-select: none;\n  }\n  .wpp-modal-backdrop.visible .wpp-modal-container {\n    transform: scale(1);\n  }\n  .wpp-modal-scrollable {\n    overflow-y: auto;\n    padding: 12px;\n    display: flex;\n    flex-direction: column;\n    gap: 10px;\n    position: relative;\n    background-color: var(--bg-app);\n  }\n  .wpp-modal-scrollable::-webkit-scrollbar {\n    width: 6px;\n  }\n  .wpp-modal-scrollable::-webkit-scrollbar-thumb {\n    background: rgba(134, 150, 160, 0.3);\n    border-radius: 3px;\n  }\n  .wpp-modal-close-btn {\n    background: var(--bg-card-subtle);\n    border: 1px solid var(--border-color);\n    color: var(--text-muted);\n    width: 28px;\n    height: 28px;\n    border-radius: 50%;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    cursor: pointer;\n    font-size: 15px;\n    line-height: 1;\n    transition: all 0.2s ease;\n    flex-shrink: 0;\n  }\n  .wpp-modal-close-btn:hover {\n    background: rgba(234, 67, 53, 0.18);\n    border-color: #ea4335;\n    color: #ea4335;\n    transform: scale(1.1);\n  }\n";
+  const CSS_STYLES =
+    '/* WhatsApp Media Downloader (Lite) - Multi-Language & Buy Me a Coffee */\n\n:host, :root, body, .wpp-modal-container {\n  /* Default: Modern WhatsApp Dark Theme (Crisp, High Contrast) */\n  --bg-app: #111b21;\n  --bg-card: #202c33;\n  --bg-card-subtle: #182229;\n  --bg-input: #2a3942;\n  --text-main: #e9edef;\n  --text-muted: #8696a0;\n  --border-color: #2a3942;\n  --border-focus: #00a884;\n  --primary: #00a884;\n  --primary-hover: #02c39a;\n  --primary-bg: rgba(0, 168, 132, 0.18);\n  --primary-glow: rgba(0, 168, 132, 0.35);\n  --danger: #ea4335;\n  --danger-hover: #ff5242;\n  --danger-bg: rgba(234, 67, 53, 0.18);\n  --chip-bg: #182229;\n  --chip-border: #2a3942;\n  --chip-text: #d1d7db;\n  --pill-bg: #182229;\n  --pill-text: #8696a0;\n  --pill-active-bg: #00a884;\n  --pill-active-text: #ffffff;\n  --radius-sm: 8px;\n  --radius-md: 12px;\n  --radius-lg: 16px;\n  --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.25);\n  --cal-range-bg: rgba(0, 168, 132, 0.25);\n}\n\n:host(.light), .light, body.light, .wpp-modal-container.light {\n  --bg-app: #f0f2f5;\n  --bg-card: #ffffff;\n  --bg-card-subtle: #f8fafc;\n  --bg-input: #ffffff;\n  --text-main: #111b21;\n  --text-muted: #667781;\n  --border-color: #e2e8f0;\n  --border-focus: #00a884;\n  --primary: #00a884;\n  --primary-hover: #008f6f;\n  --primary-bg: rgba(0, 168, 132, 0.1);\n  --primary-glow: rgba(0, 168, 132, 0.25);\n  --danger: #ea4335;\n  --danger-hover: #d33828;\n  --danger-bg: rgba(234, 67, 53, 0.1);\n  --chip-bg: #f8fafc;\n  --chip-border: #e2e8f0;\n  --chip-text: #334155;\n  --pill-bg: #e2e8f0;\n  --pill-text: #475569;\n  --pill-active-bg: #00a884;\n  --pill-active-text: #ffffff;\n  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.05);\n  --cal-range-bg: #dcf8c6;\n}\n\n* {\n  box-sizing: border-box;\n  margin: 0;\n  padding: 0;\n  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;\n  user-select: none;\n}\n\nbody {\n  width: 360px;\n  background-color: var(--bg-app);\n  color: var(--text-main);\n  font-size: 13px;\n  line-height: 1.4;\n  overflow-x: hidden;\n}\n\n.app-container {\n  padding: 12px;\n  display: flex;\n  flex-direction: column;\n  gap: 10px;\n  position: relative;\n}\n\n/* Header */\n.app-header {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n}\n\n.logo-title {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n}\n\n.wpp-logo-wrapper {\n  width: 32px;\n  height: 32px;\n  background: var(--primary-bg);\n  border-radius: 50%;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  border: 1px solid rgba(0, 168, 132, 0.25);\n}\n\n.wpp-icon {\n  width: 18px;\n  height: 18px;\n  color: var(--primary);\n}\n\n.header-text {\n  display: flex;\n  flex-direction: column;\n}\n\n.app-name {\n  font-size: 13.5px;\n  font-weight: 700;\n  color: var(--text-main);\n}\n\n.app-version {\n  font-size: 10px;\n  color: var(--text-muted);\n  font-weight: 500;\n}\n\n/* Language Selector */\n.lang-selector-wrapper {\n  display: flex;\n  align-items: center;\n  gap: 4px;\n  background: var(--bg-card);\n  border: 1px solid var(--border-color);\n  padding: 2px 6px;\n  border-radius: 20px;\n  box-shadow: var(--shadow-sm);\n}\n\n.lang-globe-icon {\n  font-size: 13px;\n}\n\n.lang-select {\n  background: transparent;\n  color: var(--text-main);\n  border: none;\n  font-size: 11px;\n  font-weight: 600;\n  outline: none;\n  cursor: pointer;\n  padding: 2px 0;\n}\n\n.lang-select option {\n  background: var(--bg-card);\n  color: var(--text-main);\n}\n\n/* Chat Status Card */\n.chat-status-card {\n  display: flex;\n  align-items: center;\n  gap: 12px;\n  background-color: var(--bg-card);\n  border: 1px solid var(--border-color);\n  border-radius: var(--radius-md);\n  padding: 10px 14px;\n  box-shadow: var(--shadow-sm);\n}\n\n.chat-avatar {\n  width: 36px;\n  height: 36px;\n  background-color: var(--bg-card-subtle);\n  border: 1px solid var(--border-color);\n  border-radius: 50%;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  flex-shrink: 0;\n}\n\n.chat-avatar-svg {\n  width: 20px;\n  height: 20px;\n  color: var(--text-muted);\n}\n\n.chat-status-info {\n  display: flex;\n  flex-direction: column;\n  flex: 1;\n  min-width: 0;\n}\n\n.chat-status-label {\n  font-size: 10.5px;\n  color: var(--text-muted);\n  font-weight: 500;\n}\n\n.chat-status-name {\n  font-size: 13.5px;\n  font-weight: 600;\n  color: var(--text-main);\n  white-space: nowrap;\n  overflow: hidden;\n  text-overflow: ellipsis;\n}\n\n.chat-status-dot {\n  width: 8px;\n  height: 8px;\n  border-radius: 50%;\n  background-color: #eab308;\n  flex-shrink: 0;\n  box-shadow: 0 0 0 2px var(--bg-card);\n}\n\n.chat-status-dot.active {\n  background-color: var(--primary);\n  box-shadow: 0 0 6px var(--primary);\n}\n\n/* Section Cards */\n.section-card {\n  background-color: var(--bg-card);\n  border: 1px solid var(--border-color);\n  border-radius: var(--radius-md);\n  padding: 12px;\n  box-shadow: var(--shadow-sm);\n}\n\n.section-header-compact {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  margin-bottom: 10px;\n}\n\n.section-title {\n  font-size: 12.5px;\n  font-weight: 700;\n  color: var(--text-main);\n}\n\n.section-hint {\n  font-size: 10.5px;\n  color: var(--text-muted);\n}\n\n/* Media Grid */\n.media-grid {\n  display: grid;\n  grid-template-columns: 1fr 1fr;\n  gap: 8px;\n}\n\n.media-chip {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  background: var(--chip-bg);\n  border: 1px solid var(--chip-border);\n  border-radius: var(--radius-sm);\n  padding: 8px 10px;\n  cursor: pointer;\n  transition: all 0.15s ease;\n}\n\n.media-chip input[type="checkbox"] {\n  display: none;\n}\n\n.chip-content {\n  display: flex;\n  align-items: center;\n  gap: 7px;\n}\n\n.chip-icon {\n  font-size: 14px;\n}\n\n.chip-label {\n  font-size: 12px;\n  font-weight: 500;\n  color: var(--chip-text);\n}\n\n.chip-check {\n  font-size: 11px;\n  font-weight: 700;\n  color: transparent;\n  width: 18px;\n  height: 18px;\n  border-radius: 4px;\n  border: 1.5px solid var(--chip-border);\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  transition: all 0.15s ease;\n}\n\n.media-chip:has(input:checked) {\n  background: var(--primary-bg);\n  border-color: var(--primary);\n}\n\n.media-chip:has(input:checked) .chip-label {\n  color: var(--primary);\n  font-weight: 600;\n}\n\n.media-chip:has(input:checked) .chip-check {\n  background: var(--primary);\n  border-color: var(--primary);\n  color: #ffffff;\n}\n\n/* Date Range Section */\n.date-section-card {\n  display: flex;\n  flex-direction: column;\n  gap: 10px;\n}\n\n.date-summary-tag {\n  font-size: 11px;\n  font-weight: 600;\n  color: var(--primary);\n  background: var(--primary-bg);\n  padding: 2px 8px;\n  border-radius: 12px;\n  border: 1px solid rgba(0, 168, 132, 0.25);\n}\n\n/* Preset Pills (4 requested options) */\n.date-preset-pills {\n  display: grid;\n  grid-template-columns: repeat(4, 1fr);\n  gap: 5px;\n  background: var(--bg-card-subtle);\n  padding: 4px;\n  border-radius: 8px;\n  border: 1px solid var(--border-color);\n}\n\n.preset-pill {\n  padding: 6px 2px;\n  font-size: 10.5px;\n  font-weight: 600;\n  text-align: center;\n  border: none;\n  background: transparent;\n  color: var(--pill-text);\n  border-radius: 6px;\n  cursor: pointer;\n  transition: all 0.15s ease;\n  white-space: nowrap;\n}\n\n.preset-pill:hover:not(.active) {\n  background: rgba(0, 168, 132, 0.08);\n  color: var(--primary);\n}\n\n.preset-pill.active {\n  background: var(--pill-active-bg);\n  color: var(--pill-active-text);\n  box-shadow: 0 1px 4px rgba(0, 168, 132, 0.35);\n}\n\n/* Custom Clickable Date Trigger Box */\n.custom-date-trigger {\n  display: flex;\n  align-items: center;\n  background: var(--bg-card-subtle);\n  border: 1px solid var(--border-color);\n  border-radius: var(--radius-sm);\n  padding: 8px 12px;\n  cursor: pointer;\n  transition: all 0.2s ease;\n}\n\n.custom-date-trigger:hover {\n  border-color: var(--primary);\n  background: var(--primary-bg);\n}\n\n.date-trigger-side {\n  flex: 1;\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n}\n\n.trigger-label {\n  font-size: 10px;\n  color: var(--text-muted);\n  font-weight: 600;\n}\n\n.trigger-value {\n  font-size: 12px;\n  font-weight: 700;\n  color: var(--text-main);\n}\n\n.trigger-arrow {\n  padding: 0 10px;\n  color: var(--text-muted);\n  font-size: 14px;\n  font-weight: 700;\n}\n\n.trigger-icon-box {\n  width: 28px;\n  height: 28px;\n  border-radius: 6px;\n  background: var(--primary-bg);\n  display: flex;\n  align-items: center;\n  justify-content: center;\n}\n\n.trigger-cal-svg {\n  width: 16px;\n  height: 16px;\n  color: var(--primary);\n}\n\n/* Embedded WhatsApp-styled Custom Calendar Panel */\n.custom-calendar-panel {\n  background: var(--bg-input);\n  border: 1px solid var(--border-color);\n  border-radius: var(--radius-md);\n  padding: 12px;\n  display: flex;\n  flex-direction: column;\n  gap: 10px;\n  animation: fadeIn 0.2s ease;\n  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);\n}\n\n.cal-nav-header {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n}\n\n.cal-month-title {\n  font-size: 13px;\n  font-weight: 700;\n  color: var(--text-main);\n}\n\n.cal-nav-btn {\n  width: 28px;\n  height: 28px;\n  border-radius: 6px;\n  background: var(--bg-card-subtle);\n  border: 1px solid var(--border-color);\n  color: var(--text-main);\n  font-size: 16px;\n  font-weight: 700;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  cursor: pointer;\n  transition: all 0.15s ease;\n}\n\n.cal-nav-btn:hover {\n  background: var(--primary);\n  color: #ffffff;\n  border-color: var(--primary);\n}\n\n.cal-weekdays {\n  display: grid;\n  grid-template-columns: repeat(7, 1fr);\n  text-align: center;\n  font-size: 11px;\n  font-weight: 600;\n  color: var(--text-muted);\n  padding-bottom: 4px;\n  border-bottom: 1px solid var(--border-color);\n}\n\n.cal-days-grid {\n  display: grid;\n  grid-template-columns: repeat(7, 1fr);\n  gap: 2px;\n}\n\n.cal-day-cell {\n  height: 32px;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  font-size: 12px;\n  font-weight: 600;\n  color: var(--text-main);\n  border-radius: 6px;\n  cursor: pointer;\n  transition: all 0.15s ease;\n}\n\n.cal-day-cell:hover:not(.disabled) {\n  background: var(--primary-bg);\n  color: var(--primary);\n}\n\n.cal-day-cell.other-month {\n  color: var(--text-muted);\n  opacity: 0.35;\n}\n\n.cal-day-cell.today {\n  border: 1px solid var(--primary);\n}\n\n.cal-day-cell.range-start,\n.cal-day-cell.range-end {\n  background: var(--primary) !important;\n  color: #ffffff !important;\n  font-weight: 700;\n}\n\n.cal-day-cell.in-range {\n  background: var(--cal-range-bg);\n  color: var(--primary);\n  border-radius: 0;\n}\n\n.cal-footer {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  padding-top: 6px;\n  border-top: 1px solid var(--border-color);\n}\n\n.cal-hint-text {\n  font-size: 11px;\n  color: var(--text-muted);\n}\n\n.cal-close-btn {\n  background: var(--bg-card-subtle);\n  border: 1px solid var(--border-color);\n  color: var(--text-main);\n  padding: 4px 10px;\n  border-radius: 6px;\n  font-size: 11.5px;\n  font-weight: 600;\n  cursor: pointer;\n  transition: all 0.15s ease;\n}\n\n.cal-close-btn:hover {\n  background: var(--primary);\n  color: #ffffff;\n  border-color: var(--primary);\n}\n\n/* Progress Card */\n.progress-card {\n  background-color: var(--bg-card);\n  border: 1px solid var(--border-color);\n  border-radius: var(--radius-md);\n  padding: 12px;\n  box-shadow: var(--shadow-sm);\n}\n\n.progress-header {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n  margin-bottom: 8px;\n}\n\n.progress-title {\n  font-size: 12px;\n  font-weight: 600;\n  color: var(--text-main);\n}\n\n.progress-percent {\n  font-size: 13px;\n  font-weight: 700;\n  color: var(--primary);\n}\n\n.progress-bar-bg {\n  background-color: var(--bg-card-subtle);\n  border-radius: 6px;\n  height: 8px;\n  overflow: hidden;\n  margin-bottom: 6px;\n  border: 1px solid var(--border-color);\n}\n\n.progress-bar-fill {\n  background: linear-gradient(90deg, #008f6f, #00a884);\n  height: 100%;\n  border-radius: 6px;\n  transition: width 0.2s ease;\n}\n\n.progress-subtext {\n  font-size: 11px;\n  color: var(--text-muted);\n}\n\n/* Alerts */\n.alert-box {\n  padding: 10px 12px;\n  border-radius: var(--radius-sm);\n  font-size: 12px;\n  line-height: 1.4;\n  animation: fadeIn 0.2s ease;\n}\n\n@keyframes fadeIn {\n  from { opacity: 0; transform: translateY(-3px); }\n  to { opacity: 1; transform: translateY(0); }\n}\n\n.alert-box.info {\n  background: var(--primary-bg);\n  color: var(--primary);\n  border: 1px solid rgba(0, 168, 132, 0.3);\n}\n\n.alert-box.error {\n  background: var(--danger-bg);\n  color: var(--danger);\n  border: 1px solid rgba(234, 67, 53, 0.3);\n}\n\n/* Action Buttons */\n.action-buttons {\n  display: flex;\n  flex-direction: column;\n  gap: 8px;\n}\n\n.btn-primary {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  gap: 8px;\n  background: linear-gradient(135deg, #00a884, #008f6f);\n  color: #ffffff;\n  border: none;\n  border-radius: var(--radius-sm);\n  padding: 12px 18px;\n  font-size: 14px;\n  font-weight: 700;\n  cursor: pointer;\n  box-shadow: 0 3px 8px rgba(0, 168, 132, 0.35);\n  transition: all 0.2s ease;\n}\n\n.btn-primary:hover:not(:disabled) {\n  background: linear-gradient(135deg, #02b690, #009977);\n  box-shadow: 0 4px 12px rgba(0, 168, 132, 0.45);\n  transform: translateY(-1px);\n}\n\n.btn-primary:active:not(:disabled) {\n  transform: translateY(0);\n}\n\n.btn-primary:disabled {\n  opacity: 0.5;\n  cursor: not-allowed;\n  transform: none;\n  box-shadow: none;\n}\n\n.btn-danger {\n  background-color: var(--danger-bg);\n  color: var(--danger);\n  border: 1px solid rgba(234, 67, 53, 0.3);\n  border-radius: var(--radius-sm);\n  padding: 10px 14px;\n  font-size: 13px;\n  font-weight: 600;\n  cursor: pointer;\n  transition: all 0.2s ease;\n}\n\n.btn-danger:hover {\n  background-color: var(--danger);\n  color: #ffffff;\n}\n\n.btn-icon {\n  width: 17px;\n  height: 17px;\n}\n\n/* Buy Me A Coffee Official Button Styling */\n.bmc-container {\n  display: flex;\n  justify-content: center;\n  padding-top: 4px;\n}\n\n.bmc-btn {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  gap: 8px;\n  background-color: #FFDD00 !important;\n  color: #000000 !important;\n  border: 1px solid #000000 !important;\n  padding: 7px 18px !important;\n  border-radius: 8px !important;\n  font-family: \'Cookie\', cursive, -apple-system, BlinkMacSystemFont, sans-serif !important;\n  font-size: 16px !important;\n  font-weight: 700 !important;\n  text-decoration: none !important;\n  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15) !important;\n  transition: all 0.2s ease !important;\n  cursor: pointer !important;\n  width: 100%;\n  text-align: center;\n}\n\n.bmc-btn:hover {\n  background-color: #ffea4c !important;\n  transform: translateY(-1px) !important;\n  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25) !important;\n}\n\n.bmc-btn:active {\n  transform: translateY(0) !important;\n}\n\n.bmc-icon {\n  font-size: 18px !important;\n  line-height: 1 !important;\n}\n\n.bmc-text {\n  letter-spacing: 0.3px !important;\n}\n\n\n/* In-Chat Scope Settings Styling */\n.scope-select-wrapper {\n  margin-top: 4px;\n}\n\n.styled-scope-select {\n  width: 100%;\n  background-color: var(--bg-card-subtle);\n  color: var(--text-main);\n  border: 1px solid var(--border-color);\n  border-radius: var(--radius-sm);\n  padding: 8px 12px;\n  font-size: 12.5px;\n  font-weight: 600;\n  outline: none;\n  cursor: pointer;\n  transition: all 0.2s ease;\n}\n\n.styled-scope-select:focus {\n  border-color: var(--primary);\n  box-shadow: 0 0 0 2px var(--primary-glow);\n}\n\n.styled-scope-select option {\n  background-color: var(--bg-card);\n  color: var(--text-main);\n}\n\n/* Header Actions & Settings Popover */\n.header-actions {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n}\n\n.header-icon-btn {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  width: 28px;\n  height: 28px;\n  background: var(--bg-card);\n  border: 1px solid var(--border-color);\n  border-radius: 50%;\n  color: var(--text-muted);\n  cursor: pointer;\n  transition: all 0.2s ease;\n  box-shadow: var(--shadow-sm);\n  padding: 0;\n  outline: none;\n}\n\n.header-icon-btn:hover,\n.header-icon-btn.active {\n  background: var(--primary-bg);\n  border-color: var(--primary);\n  color: var(--primary);\n  transform: rotate(30deg);\n}\n\n.header-gear-svg {\n  width: 15px;\n  height: 15px;\n  stroke: currentColor;\n}\n\n.settings-popover {\n  position: absolute;\n  top: 48px;\n  left: 12px;\n  right: 12px;\n  background: var(--bg-card);\n  border: 1px solid var(--border-focus);\n  border-radius: var(--radius-md);\n  padding: 12px 14px;\n  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);\n  z-index: 200;\n  display: flex;\n  flex-direction: column;\n  gap: 8px;\n  animation: popoverFadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);\n}\n\n@keyframes popoverFadeIn {\n  from {\n    opacity: 0;\n    transform: translateY(-6px);\n  }\n  to {\n    opacity: 1;\n    transform: translateY(0);\n  }\n}\n\n.settings-popover-header {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n}\n\n.settings-popover-title {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  font-size: 12px;\n  font-weight: 700;\n  color: var(--text-main);\n}\n\n.settings-popover-close {\n  background: transparent;\n  border: none;\n  color: var(--text-muted);\n  font-size: 14px;\n  cursor: pointer;\n  padding: 2px 6px;\n  border-radius: 4px;\n  line-height: 1;\n}\n\n.settings-popover-close:hover {\n  background: rgba(234, 67, 53, 0.15);\n  color: #ea4335;\n}\n\n\n\n  .wpp-modal-backdrop {\n    position: fixed;\n    inset: 0;\n    background: rgba(11, 20, 26, 0.7);\n    backdrop-filter: blur(4px);\n    -webkit-backdrop-filter: blur(4px);\n    z-index: 999999;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    padding: 16px;\n    opacity: 0;\n    visibility: hidden;\n    transition: opacity 0.2s ease, visibility 0.2s ease;\n  }\n  .wpp-modal-backdrop.visible {\n    opacity: 1;\n    visibility: visible;\n  }\n  .wpp-modal-container {\n    background-color: var(--bg-app);\n    color: var(--text-main);\n    width: 100%;\n    max-width: 380px;\n    max-height: 90vh;\n    border-radius: 16px;\n    border: 1px solid var(--border-color);\n    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);\n    display: flex;\n    flex-direction: column;\n    overflow: hidden;\n    position: relative;\n    transform: scale(0.94);\n    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);\n    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;\n    font-size: 13px;\n    line-height: 1.4;\n    user-select: none;\n  }\n  .wpp-modal-backdrop.visible .wpp-modal-container {\n    transform: scale(1);\n  }\n  .wpp-modal-scrollable {\n    overflow-y: auto;\n    padding: 12px;\n    display: flex;\n    flex-direction: column;\n    gap: 10px;\n    position: relative;\n    background-color: var(--bg-app);\n  }\n  .wpp-modal-scrollable::-webkit-scrollbar {\n    width: 6px;\n  }\n  .wpp-modal-scrollable::-webkit-scrollbar-thumb {\n    background: rgba(134, 150, 160, 0.3);\n    border-radius: 3px;\n  }\n  .wpp-modal-close-btn {\n    background: var(--bg-card-subtle);\n    border: 1px solid var(--border-color);\n    color: var(--text-muted);\n    width: 28px;\n    height: 28px;\n    border-radius: 50%;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    cursor: pointer;\n    font-size: 15px;\n    line-height: 1;\n    transition: all 0.2s ease;\n    flex-shrink: 0;\n  }\n  .wpp-modal-close-btn:hover {\n    background: rgba(234, 67, 53, 0.18);\n    border-color: #ea4335;\n    color: #ea4335;\n    transform: scale(1.1);\n  }\n';
 
   function getI18n() {
     const dict = global.WPP_I18N || {};
@@ -34,7 +35,7 @@
     if (document.body.classList.contains('light') || document.documentElement.classList.contains('light')) {
       return 'light';
     }
-    return (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'dark';
+    return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'dark';
   }
 
   function initModalDom() {
@@ -314,21 +315,21 @@
 
     // Close listeners
     closeBtn.addEventListener('click', closeModal);
-    backdrop.addEventListener('click', function(e) {
+    backdrop.addEventListener('click', function (e) {
       if (e.target === backdrop) closeModal();
     });
-    card.addEventListener('click', function(e) {
+    card.addEventListener('click', function (e) {
       e.stopPropagation();
     });
 
     // Language selector
-    langSelect.addEventListener('change', function() {
+    langSelect.addEventListener('change', function () {
       applyLanguage(langSelect.value);
     });
 
     // Header Settings Popover toggle
     if (headerSettingsBtn && settingsPopover) {
-      headerSettingsBtn.addEventListener('click', function(e) {
+      headerSettingsBtn.addEventListener('click', function (e) {
         e.stopPropagation();
         const isVisible = settingsPopover.style.display !== 'none';
         settingsPopover.style.display = isVisible ? 'none' : 'flex';
@@ -337,18 +338,18 @@
       });
 
       if (settingsPopoverClose) {
-        settingsPopoverClose.addEventListener('click', function(e) {
+        settingsPopoverClose.addEventListener('click', function (e) {
           e.stopPropagation();
           settingsPopover.style.display = 'none';
           headerSettingsBtn.classList.remove('active');
         });
       }
 
-      settingsPopover.addEventListener('click', function(e) {
+      settingsPopover.addEventListener('click', function (e) {
         e.stopPropagation();
       });
 
-      card.addEventListener('click', function(e) {
+      card.addEventListener('click', function (e) {
         if (settingsPopover.style.display !== 'none') {
           if (!settingsPopover.contains(e.target) && !headerSettingsBtn.contains(e.target)) {
             settingsPopover.style.display = 'none';
@@ -361,25 +362,27 @@
     // Scope selector
     try {
       activeScope = localStorage.getItem('wpp_popup_scope') || 'today';
-    } catch(e) {}
+    } catch (e) {}
     quickScopeSelect.value = activeScope;
-    quickScopeSelect.addEventListener('change', function() {
+    quickScopeSelect.addEventListener('change', function () {
       activeScope = quickScopeSelect.value;
-      try { localStorage.setItem('wpp_popup_scope', activeScope); } catch(e) {}
+      try {
+        localStorage.setItem('wpp_popup_scope', activeScope);
+      } catch (e) {}
       if (typeof global.WPP_MODAL.onScopeChanged === 'function') {
         global.WPP_MODAL.onScopeChanged(activeScope);
       }
     });
 
     // Preset pills
-    presetPills.forEach(function(pill) {
-      pill.addEventListener('click', function() {
+    presetPills.forEach(function (pill) {
+      pill.addEventListener('click', function () {
         applyPreset(pill.dataset.preset);
       });
     });
 
     // Calendar Toggle
-    customDateTrigger.addEventListener('click', function(e) {
+    customDateTrigger.addEventListener('click', function (e) {
       e.stopPropagation();
       const isVisible = calendarPanel.style.display !== 'none';
       calendarPanel.style.display = isVisible ? 'none' : 'flex';
@@ -389,13 +392,13 @@
       }
     });
 
-    calCloseBtn.addEventListener('click', function(e) {
+    calCloseBtn.addEventListener('click', function (e) {
       e.stopPropagation();
       calendarPanel.style.display = 'none';
       selectingStep = 0;
     });
 
-    calPrevMonth.addEventListener('click', function(e) {
+    calPrevMonth.addEventListener('click', function (e) {
       e.stopPropagation();
       viewMonth--;
       if (viewMonth < 0) {
@@ -405,7 +408,7 @@
       renderCalendar();
     });
 
-    calNextMonth.addEventListener('click', function(e) {
+    calNextMonth.addEventListener('click', function (e) {
       e.stopPropagation();
       viewMonth++;
       if (viewMonth > 11) {
@@ -425,32 +428,39 @@
       if (savedTypes) {
         const parsed = JSON.parse(savedTypes);
         if (parsed && typeof parsed === 'object') {
-          if (typeof parsed.image === 'boolean') shadowRoot.getElementById('type_image').checked = parsed.image;
-          if (typeof parsed.document === 'boolean') shadowRoot.getElementById('type_document').checked = parsed.document;
-          if (typeof parsed.video === 'boolean') shadowRoot.getElementById('type_video').checked = parsed.video;
-          if (typeof parsed.audio === 'boolean') shadowRoot.getElementById('type_audio').checked = parsed.audio;
+          if (typeof parsed.image === 'boolean')
+            shadowRoot.getElementById('type_image').checked = parsed.image;
+          if (typeof parsed.document === 'boolean')
+            shadowRoot.getElementById('type_document').checked = parsed.document;
+          if (typeof parsed.video === 'boolean')
+            shadowRoot.getElementById('type_video').checked = parsed.video;
+          if (typeof parsed.audio === 'boolean')
+            shadowRoot.getElementById('type_audio').checked = parsed.audio;
           if (typeof parsed.ptt === 'boolean') shadowRoot.getElementById('type_ptt').checked = parsed.ptt;
-          if (typeof parsed.sticker === 'boolean') shadowRoot.getElementById('type_sticker').checked = parsed.sticker;
+          if (typeof parsed.sticker === 'boolean')
+            shadowRoot.getElementById('type_sticker').checked = parsed.sticker;
         }
       }
     } catch (e) {}
 
-    shadowRoot.querySelectorAll('.media-chip input[type="checkbox"]').forEach(function(cb) {
-      cb.addEventListener('change', function() {
+    shadowRoot.querySelectorAll('.media-chip input[type="checkbox"]').forEach(function (cb) {
+      cb.addEventListener('change', function () {
         const currentTypes = {
           image: shadowRoot.getElementById('type_image').checked,
           document: shadowRoot.getElementById('type_document').checked,
           video: shadowRoot.getElementById('type_video').checked,
           audio: shadowRoot.getElementById('type_audio').checked,
           ptt: shadowRoot.getElementById('type_ptt').checked,
-          sticker: shadowRoot.getElementById('type_sticker').checked
+          sticker: shadowRoot.getElementById('type_sticker').checked,
         };
-        try { localStorage.setItem('wpp_media_types', JSON.stringify(currentTypes)); } catch (e) {}
+        try {
+          localStorage.setItem('wpp_media_types', JSON.stringify(currentTypes));
+        } catch (e) {}
       });
     });
 
     // Initial setups
-    currentLang = (global.WPP_DETECT_LANG ? global.WPP_DETECT_LANG() : 'en');
+    currentLang = global.WPP_DETECT_LANG ? global.WPP_DETECT_LANG() : 'en';
     applyLanguage(currentLang);
     applyPreset('today');
   }
@@ -459,7 +469,9 @@
     const dict = global.WPP_I18N || {};
     if (!dict[lang]) lang = 'en';
     currentLang = lang;
-    try { localStorage.setItem('wpp_lite_lang', lang); } catch (e) {}
+    try {
+      localStorage.setItem('wpp_lite_lang', lang);
+    } catch (e) {}
 
     const t = dict[lang];
     const card = shadowRoot.getElementById('modalCard');
@@ -473,33 +485,33 @@
 
     // Update text elements
     const map = {
-      'i18n_appName': t.appName,
-      'i18n_liteBadge': t.liteBadge,
-      'i18n_chatLabel': t.chatLabel,
-      'i18n_mediaTypes': t.mediaTypes,
-      'i18n_mediaHint': t.mediaHint,
-      'i18n_images': t.images,
-      'i18n_documents': t.documents,
-      'i18n_videos': t.videos,
-      'i18n_audio': t.audio,
-      'i18n_ptt': t.ptt,
-      'i18n_stickers': t.stickers,
-      'i18n_dateRange': t.dateRange,
-      'i18n_from': t.from,
-      'i18n_to': t.to,
-      'i18n_btnDownload': t.btnDownload,
-      'i18n_btnStop': t.btnStop,
-      'pill_today': t.today,
-      'pill_yesterday': t.yesterday,
-      'pill_todayAndYesterday': t.todayAndYesterday,
-      'pill_last7': t.last7,
-      'calCloseBtn': t.calClose,
-      'i18n_settingsTitle': t.settingsTitle,
-      'i18n_settingsHint': t.settingsHint,
-      'opt_today': t.scope_today,
-      'opt_2days': t.scope_2days,
-      'opt_3days': t.scope_3days,
-      'opt_7days': t.scope_7days
+      i18n_appName: t.appName,
+      i18n_liteBadge: t.liteBadge,
+      i18n_chatLabel: t.chatLabel,
+      i18n_mediaTypes: t.mediaTypes,
+      i18n_mediaHint: t.mediaHint,
+      i18n_images: t.images,
+      i18n_documents: t.documents,
+      i18n_videos: t.videos,
+      i18n_audio: t.audio,
+      i18n_ptt: t.ptt,
+      i18n_stickers: t.stickers,
+      i18n_dateRange: t.dateRange,
+      i18n_from: t.from,
+      i18n_to: t.to,
+      i18n_btnDownload: t.btnDownload,
+      i18n_btnStop: t.btnStop,
+      pill_today: t.today,
+      pill_yesterday: t.yesterday,
+      pill_todayAndYesterday: t.todayAndYesterday,
+      pill_last7: t.last7,
+      calCloseBtn: t.calClose,
+      i18n_settingsTitle: t.settingsTitle,
+      i18n_settingsHint: t.settingsHint,
+      opt_today: t.scope_today,
+      opt_2days: t.scope_2days,
+      opt_3days: t.scope_3days,
+      opt_7days: t.scope_7days,
     };
 
     for (let id in map) {
@@ -524,7 +536,7 @@
     now.setHours(0, 0, 0, 0);
 
     const pills = shadowRoot.querySelectorAll('.preset-pill');
-    pills.forEach(function(p) {
+    pills.forEach(function (p) {
       p.classList.toggle('active', p.dataset.preset === preset);
     });
 
@@ -569,7 +581,20 @@
 
   function formatDateInLang(d) {
     const t = getI18n();
-    const months = t.months || ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    const months = t.months || [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
+    ];
     const month = months[d.getMonth()];
     if (t.dir === 'rtl') {
       return d.getDate() + ' ' + month + ' ' + d.getFullYear();
@@ -580,9 +605,11 @@
 
   function isSameDay(d1, d2) {
     if (!d1 || !d2) return false;
-    return d1.getFullYear() === d2.getFullYear() &&
-           d1.getMonth() === d2.getMonth() &&
-           d1.getDate() === d2.getDate();
+    return (
+      d1.getFullYear() === d2.getFullYear() &&
+      d1.getMonth() === d2.getMonth() &&
+      d1.getDate() === d2.getDate()
+    );
   }
 
   function updateDisplay() {
@@ -626,13 +653,26 @@
     const calHintText = shadowRoot.getElementById('calHintText');
     if (!calMonthTitle || !calWeekdaysRow || !calDaysGrid) return;
 
-    const months = t.months || ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-    const weekdays = t.weekdays || ['Su','Mo','Tu','We','Th','Fr','Sa'];
+    const months = t.months || [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
+    ];
+    const weekdays = t.weekdays || ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
 
     calMonthTitle.textContent = (months[viewMonth] || '') + ' ' + viewYear;
 
     calWeekdaysRow.innerHTML = '';
-    weekdays.forEach(function(day) {
+    weekdays.forEach(function (day) {
       const d = document.createElement('div');
       d.className = 'cal-weekday';
       d.textContent = day;
@@ -690,7 +730,7 @@
         cell.classList.add('in-range');
       }
 
-      cell.addEventListener('click', function(e) {
+      cell.addEventListener('click', function (e) {
         e.stopPropagation();
         handleDayClick(cellDate);
       });
@@ -716,7 +756,9 @@
     const calPanel = shadowRoot.getElementById('calendarPanel');
 
     // Deselect pills
-    shadowRoot.querySelectorAll('.preset-pill').forEach(function(p) { p.classList.remove('active'); });
+    shadowRoot.querySelectorAll('.preset-pill').forEach(function (p) {
+      p.classList.remove('active');
+    });
 
     if (selectingStep === 0) {
       selectedStartDate = new Date(date);
@@ -738,7 +780,7 @@
       renderCalendar();
 
       // Auto-close on end date selection!
-      setTimeout(function() {
+      setTimeout(function () {
         if (calPanel) calPanel.style.display = 'none';
       }, 250);
     }
@@ -793,7 +835,7 @@
       video: shadowRoot.getElementById('type_video').checked,
       audio: shadowRoot.getElementById('type_audio').checked,
       ptt: shadowRoot.getElementById('type_ptt').checked,
-      sticker: shadowRoot.getElementById('type_sticker').checked
+      sticker: shadowRoot.getElementById('type_sticker').checked,
     };
 
     if (!Object.values(types).some(Boolean)) {
@@ -809,15 +851,18 @@
 
     setDownloadingState(true);
 
-    window.postMessage({
-      source: 'WPP_BRIDGE_CONTENT',
-      action: 'START_DOWNLOAD',
-      data: {
-        types: types,
-        startDate: start.getTime(),
-        endDate: end.getTime()
-      }
-    }, '*');
+    window.postMessage(
+      {
+        source: 'WPP_BRIDGE_CONTENT',
+        action: 'START_DOWNLOAD',
+        data: {
+          types: types,
+          startDate: start.getTime(),
+          endDate: end.getTime(),
+        },
+      },
+      '*',
+    );
   }
 
   function handleStop() {
@@ -828,12 +873,15 @@
       btnStop.textContent = t.stopping;
     }
 
-    window.postMessage({
-      source: 'WPP_BRIDGE_CONTENT',
-      action: 'STOP_DOWNLOAD'
-    }, '*');
+    window.postMessage(
+      {
+        source: 'WPP_BRIDGE_CONTENT',
+        action: 'STOP_DOWNLOAD',
+      },
+      '*',
+    );
 
-    setTimeout(function() {
+    setTimeout(function () {
       if (btnStop) {
         btnStop.disabled = false;
         btnStop.textContent = t.btnStop;
@@ -855,10 +903,13 @@
     }
 
     // Query active chat from wa-bridge
-    window.postMessage({
-      source: 'WPP_BRIDGE_CONTENT',
-      action: 'GET_STATUS'
-    }, '*');
+    window.postMessage(
+      {
+        source: 'WPP_BRIDGE_CONTENT',
+        action: 'GET_STATUS',
+      },
+      '*',
+    );
 
     // Instant DOM fallback for active chat name
     try {
@@ -866,7 +917,7 @@
       if (headerTitle && headerTitle.textContent) {
         updateChatStatus({ ready: true, hasChat: true, chatName: headerTitle.textContent });
       }
-    } catch(e) {}
+    } catch (e) {}
   }
 
   function closeModal() {
@@ -948,7 +999,8 @@
         if (progressBarFill) progressBarFill.style.width = '100%';
         if (progressPercentText) progressPercentText.textContent = '100%';
         if (progressStatusText) progressStatusText.textContent = t.downloadSuccess;
-        if (progressSubText) progressSubText.textContent = data.downloaded + ' / ' + data.total + ' -> ' + data.fileName;
+        if (progressSubText)
+          progressSubText.textContent = data.downloaded + ' / ' + data.total + ' -> ' + data.fileName;
         showAlert(t.downloadSuccess + ' (' + data.fileName + ')', 'info');
         break;
       case 'DOWNLOAD_EMPTY':
@@ -966,7 +1018,7 @@
   }
 
   // Escape key closes modal
-  document.addEventListener('keydown', function(e) {
+  document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' && isOpen) {
       closeModal();
     }
@@ -977,10 +1029,12 @@
     open: openModal,
     close: closeModal,
     toggle: toggleModal,
-    isOpen: function() { return isOpen; },
+    isOpen: function () {
+      return isOpen;
+    },
     updateChatStatus: updateChatStatus,
     handlePageEvent: handlePageEvent,
     onScopeChanged: null,
-    onLanguageChanged: null
+    onLanguageChanged: null,
   };
 })(typeof window !== 'undefined' ? window : this);

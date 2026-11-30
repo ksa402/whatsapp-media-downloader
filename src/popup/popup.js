@@ -2,10 +2,10 @@
  * WhatsApp Media Downloader (Lite): toolbar popup logic.
  */
 
-document.addEventListener('DOMContentLoaded', function() {
+document.addEventListener('DOMContentLoaded', function () {
   'use strict';
 
-const I18N = window.WPP_I18N || {};
+  const I18N = window.WPP_I18N || {};
 
   // Detect Language:
   // 1. Saved manual choice (persisted)
@@ -120,10 +120,9 @@ const I18N = window.WPP_I18N || {};
       document.getElementById('opt_7days').textContent = t.scope_7days;
     }
 
-
     // Render Calendar Weekdays in chosen language
     calWeekdaysRow.innerHTML = '';
-    t.weekdays.forEach(function(day) {
+    t.weekdays.forEach(function (day) {
       const sp = document.createElement('span');
       sp.textContent = day;
       calWeekdaysRow.appendChild(sp);
@@ -148,9 +147,11 @@ const I18N = window.WPP_I18N || {};
   }
 
   function isSameDay(d1, d2) {
-    return d1.getFullYear() === d2.getFullYear() &&
-           d1.getMonth() === d2.getMonth() &&
-           d1.getDate() === d2.getDate();
+    return (
+      d1.getFullYear() === d2.getFullYear() &&
+      d1.getMonth() === d2.getMonth() &&
+      d1.getDate() === d2.getDate()
+    );
   }
 
   function updateDisplay() {
@@ -185,7 +186,7 @@ const I18N = window.WPP_I18N || {};
     const now = new Date();
     now.setHours(0, 0, 0, 0);
 
-    presetPills.forEach(function(p) {
+    presetPills.forEach(function (p) {
       p.classList.toggle('active', p.dataset.preset === preset);
     });
 
@@ -272,7 +273,7 @@ const I18N = window.WPP_I18N || {};
         cell.classList.add('in-range');
       }
 
-      cell.addEventListener('click', function(e) {
+      cell.addEventListener('click', function (e) {
         e.stopPropagation();
         onDayClick(cellDate);
       });
@@ -294,7 +295,9 @@ const I18N = window.WPP_I18N || {};
 
   function onDayClick(date) {
     const t = I18N[currentLang];
-    presetPills.forEach(function(p) { p.classList.remove('active'); });
+    presetPills.forEach(function (p) {
+      p.classList.remove('active');
+    });
 
     if (selectingStep === 0) {
       selectedStartDate = new Date(date);
@@ -315,14 +318,14 @@ const I18N = window.WPP_I18N || {};
       updateDisplay();
       renderCalendar();
 
-      setTimeout(function() {
+      setTimeout(function () {
         calendarPanel.style.display = 'none';
       }, 250);
     }
   }
 
   // Month Navigation
-  calPrevMonth.addEventListener('click', function(e) {
+  calPrevMonth.addEventListener('click', function (e) {
     e.stopPropagation();
     viewMonth--;
     if (viewMonth < 0) {
@@ -332,7 +335,7 @@ const I18N = window.WPP_I18N || {};
     renderCalendar();
   });
 
-  calNextMonth.addEventListener('click', function(e) {
+  calNextMonth.addEventListener('click', function (e) {
     e.stopPropagation();
     viewMonth++;
     if (viewMonth > 11) {
@@ -342,7 +345,7 @@ const I18N = window.WPP_I18N || {};
     renderCalendar();
   });
 
-  customDateTrigger.addEventListener('click', function(e) {
+  customDateTrigger.addEventListener('click', function (e) {
     e.stopPropagation();
     const isVisible = calendarPanel.style.display !== 'none';
     calendarPanel.style.display = isVisible ? 'none' : 'flex';
@@ -351,17 +354,17 @@ const I18N = window.WPP_I18N || {};
     }
   });
 
-  calCloseBtn.addEventListener('click', function(e) {
+  calCloseBtn.addEventListener('click', function (e) {
     e.stopPropagation();
     calendarPanel.style.display = 'none';
     selectingStep = 0;
   });
 
-  calendarPanel.addEventListener('click', function(e) {
+  calendarPanel.addEventListener('click', function (e) {
     e.stopPropagation();
   });
 
-  document.addEventListener('click', function(e) {
+  document.addEventListener('click', function (e) {
     if (calendarPanel.style.display !== 'none') {
       if (!calendarPanel.contains(e.target) && !customDateTrigger.contains(e.target)) {
         calendarPanel.style.display = 'none';
@@ -370,13 +373,12 @@ const I18N = window.WPP_I18N || {};
     }
   });
 
-  
   // Scope settings handler
   const quickScopeSelect = document.getElementById('quickScopeSelect');
   let currentScope = localStorage.getItem('wpp_popup_scope') || 'today';
   if (quickScopeSelect) {
     quickScopeSelect.value = currentScope;
-    quickScopeSelect.addEventListener('change', function() {
+    quickScopeSelect.addEventListener('change', function () {
       currentScope = quickScopeSelect.value;
       localStorage.setItem('wpp_popup_scope', currentScope);
       sendToActiveTab('SET_POPUP_SCOPE', { scope: currentScope });
@@ -389,7 +391,7 @@ const I18N = window.WPP_I18N || {};
   const settingsPopoverClose = document.getElementById('settingsPopoverClose');
 
   if (headerSettingsBtn && settingsPopover) {
-    headerSettingsBtn.addEventListener('click', function(e) {
+    headerSettingsBtn.addEventListener('click', function (e) {
       e.stopPropagation();
       const isVisible = settingsPopover.style.display !== 'none';
       settingsPopover.style.display = isVisible ? 'none' : 'flex';
@@ -398,18 +400,18 @@ const I18N = window.WPP_I18N || {};
     });
 
     if (settingsPopoverClose) {
-      settingsPopoverClose.addEventListener('click', function(e) {
+      settingsPopoverClose.addEventListener('click', function (e) {
         e.stopPropagation();
         settingsPopover.style.display = 'none';
         headerSettingsBtn.classList.remove('active');
       });
     }
 
-    settingsPopover.addEventListener('click', function(e) {
+    settingsPopover.addEventListener('click', function (e) {
       e.stopPropagation();
     });
 
-    document.addEventListener('click', function(e) {
+    document.addEventListener('click', function (e) {
       if (settingsPopover.style.display !== 'none') {
         if (!settingsPopover.contains(e.target) && !headerSettingsBtn.contains(e.target)) {
           settingsPopover.style.display = 'none';
@@ -419,14 +421,14 @@ const I18N = window.WPP_I18N || {};
     });
   }
 
-  presetPills.forEach(function(pill) {
-    pill.addEventListener('click', function() {
+  presetPills.forEach(function (pill) {
+    pill.addEventListener('click', function () {
       applyPreset(pill.dataset.preset);
     });
   });
 
   // Language Dropdown Listener
-  langSelect.addEventListener('change', function() {
+  langSelect.addEventListener('change', function () {
     applyLanguage(langSelect.value);
   });
 
@@ -437,26 +439,30 @@ const I18N = window.WPP_I18N || {};
       const parsed = JSON.parse(savedTypes);
       if (parsed && typeof parsed === 'object') {
         if (typeof parsed.image === 'boolean') document.getElementById('type_image').checked = parsed.image;
-        if (typeof parsed.document === 'boolean') document.getElementById('type_document').checked = parsed.document;
+        if (typeof parsed.document === 'boolean')
+          document.getElementById('type_document').checked = parsed.document;
         if (typeof parsed.video === 'boolean') document.getElementById('type_video').checked = parsed.video;
         if (typeof parsed.audio === 'boolean') document.getElementById('type_audio').checked = parsed.audio;
         if (typeof parsed.ptt === 'boolean') document.getElementById('type_ptt').checked = parsed.ptt;
-        if (typeof parsed.sticker === 'boolean') document.getElementById('type_sticker').checked = parsed.sticker;
+        if (typeof parsed.sticker === 'boolean')
+          document.getElementById('type_sticker').checked = parsed.sticker;
       }
     }
   } catch (e) {}
 
-  document.querySelectorAll('.media-chip input[type="checkbox"]').forEach(function(cb) {
-    cb.addEventListener('change', function() {
+  document.querySelectorAll('.media-chip input[type="checkbox"]').forEach(function (cb) {
+    cb.addEventListener('change', function () {
       const currentTypes = {
         image: document.getElementById('type_image').checked,
         document: document.getElementById('type_document').checked,
         video: document.getElementById('type_video').checked,
         audio: document.getElementById('type_audio').checked,
         ptt: document.getElementById('type_ptt').checked,
-        sticker: document.getElementById('type_sticker').checked
+        sticker: document.getElementById('type_sticker').checked,
       };
-      try { localStorage.setItem('wpp_media_types', JSON.stringify(currentTypes)); } catch (e) {}
+      try {
+        localStorage.setItem('wpp_media_types', JSON.stringify(currentTypes));
+      } catch (e) {}
     });
   });
 
@@ -476,8 +482,8 @@ const I18N = window.WPP_I18N || {};
   }
 
   function sendToActiveTab(action, data) {
-    return new Promise(function(resolve) {
-      chrome.tabs.query({ active: true, currentWindow: true }, function(tabs) {
+    return new Promise(function (resolve) {
+      chrome.tabs.query({ active: true, currentWindow: true }, function (tabs) {
         if (!tabs || tabs.length === 0) {
           resolve({ error: 'No active tab' });
           return;
@@ -487,17 +493,21 @@ const I18N = window.WPP_I18N || {};
           resolve({ error: I18N[currentLang].openWhatsAppFirst });
           return;
         }
-        chrome.tabs.sendMessage(activeTab.id, {
-          source: 'WPP_POPUP',
-          action: action,
-          data: data || {}
-        }, function(response) {
-          if (chrome.runtime.lastError) {
-            resolve({ error: 'Connection error' });
-          } else {
-            resolve(response || {});
-          }
-        });
+        chrome.tabs.sendMessage(
+          activeTab.id,
+          {
+            source: 'WPP_POPUP',
+            action: action,
+            data: data || {},
+          },
+          function (response) {
+            if (chrome.runtime.lastError) {
+              resolve({ error: 'Connection error' });
+            } else {
+              resolve(response || {});
+            }
+          },
+        );
       });
     });
   }
@@ -506,7 +516,7 @@ const I18N = window.WPP_I18N || {};
     sendToActiveTab('GET_STATUS');
   }
 
-  chrome.runtime.onMessage.addListener(function(message) {
+  chrome.runtime.onMessage.addListener(function (message) {
     if (!message || message.source !== 'WPP_PAGE_EVENT') return;
 
     const action = message.action;
@@ -548,7 +558,7 @@ const I18N = window.WPP_I18N || {};
         const pct = data.percent || 0;
         progressBarFill.style.width = pct + '%';
         progressPercentText.textContent = pct + '%';
-        progressStatusText.textContent = (data.fileName || '');
+        progressStatusText.textContent = data.fileName || '';
         progressSubText.textContent = data.current + ' / ' + data.total;
         break;
       }
@@ -604,7 +614,7 @@ const I18N = window.WPP_I18N || {};
     }
   }
 
-  btnDownload.addEventListener('click', function() {
+  btnDownload.addEventListener('click', function () {
     hideAlert();
     calendarPanel.style.display = 'none';
     const t = I18N[currentLang];
@@ -615,7 +625,7 @@ const I18N = window.WPP_I18N || {};
       video: document.getElementById('type_video').checked,
       audio: document.getElementById('type_audio').checked,
       ptt: document.getElementById('type_ptt').checked,
-      sticker: document.getElementById('type_sticker').checked
+      sticker: document.getElementById('type_sticker').checked,
     };
 
     const hasSelectedType = Object.values(types).some(Boolean);
@@ -635,8 +645,8 @@ const I18N = window.WPP_I18N || {};
     sendToActiveTab('START_DOWNLOAD', {
       types: types,
       startDate: start.getTime(),
-      endDate: end.getTime()
-    }).then(function(res) {
+      endDate: end.getTime(),
+    }).then(function (res) {
       if (res && res.error) {
         setDownloadingState(false);
         showAlert(res.error, 'error');
@@ -644,11 +654,11 @@ const I18N = window.WPP_I18N || {};
     });
   });
 
-  btnStop.addEventListener('click', function() {
+  btnStop.addEventListener('click', function () {
     btnStop.disabled = true;
     btnStop.textContent = I18N[currentLang].stopping;
-    sendToActiveTab('STOP_DOWNLOAD').then(function() {
-      setTimeout(function() {
+    sendToActiveTab('STOP_DOWNLOAD').then(function () {
+      setTimeout(function () {
         btnStop.disabled = false;
         btnStop.textContent = I18N[currentLang].btnStop;
       }, 2000);
@@ -656,7 +666,7 @@ const I18N = window.WPP_I18N || {};
   });
 
   checkStatus();
-  var pollTimer = setInterval(function() {
+  var pollTimer = setInterval(function () {
     if (!activeChat && !isDownloading) {
       checkStatus();
     } else {
