@@ -188,6 +188,25 @@
     }
   }
 
+  // The page is the single place the media selection is kept: the chat button reads it, and both
+  // the in-page dialog and the toolbar popup write it.
+  function readMediaTypes() {
+    try {
+      const saved = JSON.parse(localStorage.getItem('wpp_media_types'));
+      return saved && typeof saved === 'object' ? saved : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function saveMediaTypes(types) {
+    if (!types || typeof types !== 'object') return;
+    try {
+      localStorage.setItem('wpp_media_types', JSON.stringify(types));
+    } catch (e) {}
+    if (window.WPP_MODAL) window.WPP_MODAL.refreshTypes();
+  }
+
   function handleTodayDownload(e) {
     e.stopPropagation();
     if (isQuickDownloading) return;
@@ -219,15 +238,7 @@
       sticker: false,
     };
 
-    try {
-      const saved = localStorage.getItem('wpp_media_types');
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (typeof parsed === 'object' && parsed !== null) {
-          downloadTypes = Object.assign(downloadTypes, parsed);
-        }
-      }
-    } catch (e) {}
+    Object.assign(downloadTypes, readMediaTypes());
 
     window.postMessage(
       {
@@ -338,6 +349,19 @@
   // -------------------------------------------------------------
   chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
     if (request && request.source === 'WPP_POPUP') {
+      if (request.action === 'GET_MEDIA_TYPES') {
+        sendResponse({ types: readMediaTypes() });
+        return;
+      }
+      if (request.action === 'SET_MEDIA_TYPES') {
+        saveMediaTypes(request.data && request.data.types);
+        sendResponse({ received: true });
+        return;
+      }
+      if (request.action === 'START_DOWNLOAD') {
+        saveMediaTypes(request.data && request.data.types);
+      }
+
       if (request.action === 'SET_POPUP_SCOPE') {
         if (request.data && request.data.scope) {
           activeScope = request.data.scope;

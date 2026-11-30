@@ -461,6 +461,7 @@ document.addEventListener('DOMContentLoaded', function () {
       try {
         localStorage.setItem('wpp_media_types', JSON.stringify(currentTypes));
       } catch (e) {}
+      sendMediaTypes(currentTypes);
     });
   });
 
@@ -663,6 +664,40 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   });
 
+  // The chat button reads the selection stored in the WhatsApp page, so keep the two the same
+  function sendMediaTypes(types) {
+    sendToActiveTab('SET_MEDIA_TYPES', { types: types }).then(function (res) {
+      // Remember a choice made while WhatsApp was not open, and deliver it next time
+      if (res && res.error) localStorage.setItem('wpp_media_types_pending', '1');
+      else localStorage.removeItem('wpp_media_types_pending');
+    });
+  }
+
+  function syncMediaTypes() {
+    if (localStorage.getItem('wpp_media_types_pending')) {
+      sendMediaTypes(JSON.parse(localStorage.getItem('wpp_media_types')));
+      return;
+    }
+    sendToActiveTab('GET_MEDIA_TYPES').then(function (res) {
+      if (!res || res.error) return;
+      var boxes = document.querySelectorAll('.media-chip input[type="checkbox"]');
+      if (!res.types) {
+        var shown = {};
+        boxes.forEach(function (box) {
+          shown[box.id.replace('type_', '')] = box.checked;
+        });
+        sendMediaTypes(shown);
+        return;
+      }
+      boxes.forEach(function (box) {
+        var value = res.types[box.id.replace('type_', '')];
+        if (typeof value === 'boolean') box.checked = value;
+      });
+      localStorage.setItem('wpp_media_types', JSON.stringify(res.types));
+    });
+  }
+
+  syncMediaTypes();
   checkStatus();
   var pollTimer = setInterval(function () {
     if (!activeChat && !isDownloading) {

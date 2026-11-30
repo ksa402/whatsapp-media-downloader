@@ -421,25 +421,7 @@
     btnStop.addEventListener('click', handleStop);
 
     // Load & Persist Media Types
-    try {
-      const savedTypes = localStorage.getItem('wpp_media_types');
-      if (savedTypes) {
-        const parsed = JSON.parse(savedTypes);
-        if (parsed && typeof parsed === 'object') {
-          if (typeof parsed.image === 'boolean')
-            shadowRoot.getElementById('type_image').checked = parsed.image;
-          if (typeof parsed.document === 'boolean')
-            shadowRoot.getElementById('type_document').checked = parsed.document;
-          if (typeof parsed.video === 'boolean')
-            shadowRoot.getElementById('type_video').checked = parsed.video;
-          if (typeof parsed.audio === 'boolean')
-            shadowRoot.getElementById('type_audio').checked = parsed.audio;
-          if (typeof parsed.ptt === 'boolean') shadowRoot.getElementById('type_ptt').checked = parsed.ptt;
-          if (typeof parsed.sticker === 'boolean')
-            shadowRoot.getElementById('type_sticker').checked = parsed.sticker;
-        }
-      }
-    } catch (e) {}
+    refreshTypes();
 
     shadowRoot.querySelectorAll('.media-chip input[type="checkbox"]').forEach(function (cb) {
       cb.addEventListener('change', function () {
@@ -886,8 +868,21 @@
     }, 2000);
   }
 
+  // Tick the boxes to match the saved selection, which the toolbar popup may have changed
+  function refreshTypes() {
+    if (!shadowRoot) return;
+    try {
+      const saved = JSON.parse(localStorage.getItem('wpp_media_types')) || {};
+      ['image', 'document', 'video', 'audio', 'ptt', 'sticker'].forEach(function (type) {
+        const box = shadowRoot.getElementById('type_' + type);
+        if (box && typeof saved[type] === 'boolean') box.checked = saved[type];
+      });
+    } catch (e) {}
+  }
+
   function openModal() {
     initModalDom();
+    refreshTypes();
     isOpen = true;
     const backdrop = shadowRoot.getElementById('modalBackdrop');
     backdrop.classList.add('visible');
@@ -1029,6 +1024,7 @@
     },
     updateChatStatus: updateChatStatus,
     handlePageEvent: handlePageEvent,
+    refreshTypes: refreshTypes,
     onScopeChanged: null,
     onLanguageChanged: null,
   };
