@@ -420,25 +420,6 @@
     btnDownload.addEventListener('click', handleDownload);
     btnStop.addEventListener('click', handleStop);
 
-    // Load & Persist Media Types
-    refreshTypes();
-
-    shadowRoot.querySelectorAll('.media-chip input[type="checkbox"]').forEach(function (cb) {
-      cb.addEventListener('change', function () {
-        const currentTypes = {
-          image: shadowRoot.getElementById('type_image').checked,
-          document: shadowRoot.getElementById('type_document').checked,
-          video: shadowRoot.getElementById('type_video').checked,
-          audio: shadowRoot.getElementById('type_audio').checked,
-          ptt: shadowRoot.getElementById('type_ptt').checked,
-          sticker: shadowRoot.getElementById('type_sticker').checked,
-        };
-        try {
-          localStorage.setItem('wpp_media_types', JSON.stringify(currentTypes));
-        } catch (e) {}
-      });
-    });
-
     // Initial setups
     currentLang = global.WPP_DETECT_LANG ? global.WPP_DETECT_LANG() : 'en';
     applyLanguage(currentLang);
@@ -868,21 +849,17 @@
     }, 2000);
   }
 
-  // Tick the boxes to match the saved selection, which the toolbar popup may have changed
-  function refreshTypes() {
+  // Every time the dialog opens, only photos and documents are ticked
+  function resetTypes() {
     if (!shadowRoot) return;
-    try {
-      const saved = JSON.parse(localStorage.getItem('wpp_media_types')) || {};
-      ['image', 'document', 'video', 'audio', 'ptt', 'sticker'].forEach(function (type) {
-        const box = shadowRoot.getElementById('type_' + type);
-        if (box && typeof saved[type] === 'boolean') box.checked = saved[type];
-      });
-    } catch (e) {}
+    shadowRoot.querySelectorAll('.media-chip input[type="checkbox"]').forEach(function (box) {
+      box.checked = box.id === 'type_image' || box.id === 'type_document';
+    });
   }
 
   function openModal() {
     initModalDom();
-    refreshTypes();
+    resetTypes();
     isOpen = true;
     const backdrop = shadowRoot.getElementById('modalBackdrop');
     backdrop.classList.add('visible');
@@ -1024,7 +1001,6 @@
     },
     updateChatStatus: updateChatStatus,
     handlePageEvent: handlePageEvent,
-    refreshTypes: refreshTypes,
     onScopeChanged: null,
     onLanguageChanged: null,
   };

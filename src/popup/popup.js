@@ -430,41 +430,6 @@ document.addEventListener('DOMContentLoaded', function () {
     applyLanguage(langSelect.value);
   });
 
-  // Load & Persist Media Types
-  try {
-    const savedTypes = localStorage.getItem('wpp_media_types');
-    if (savedTypes) {
-      const parsed = JSON.parse(savedTypes);
-      if (parsed && typeof parsed === 'object') {
-        if (typeof parsed.image === 'boolean') document.getElementById('type_image').checked = parsed.image;
-        if (typeof parsed.document === 'boolean')
-          document.getElementById('type_document').checked = parsed.document;
-        if (typeof parsed.video === 'boolean') document.getElementById('type_video').checked = parsed.video;
-        if (typeof parsed.audio === 'boolean') document.getElementById('type_audio').checked = parsed.audio;
-        if (typeof parsed.ptt === 'boolean') document.getElementById('type_ptt').checked = parsed.ptt;
-        if (typeof parsed.sticker === 'boolean')
-          document.getElementById('type_sticker').checked = parsed.sticker;
-      }
-    }
-  } catch (e) {}
-
-  document.querySelectorAll('.media-chip input[type="checkbox"]').forEach(function (cb) {
-    cb.addEventListener('change', function () {
-      const currentTypes = {
-        image: document.getElementById('type_image').checked,
-        document: document.getElementById('type_document').checked,
-        video: document.getElementById('type_video').checked,
-        audio: document.getElementById('type_audio').checked,
-        ptt: document.getElementById('type_ptt').checked,
-        sticker: document.getElementById('type_sticker').checked,
-      };
-      try {
-        localStorage.setItem('wpp_media_types', JSON.stringify(currentTypes));
-      } catch (e) {}
-      sendMediaTypes(currentTypes);
-    });
-  });
-
   // Initialize Language & Preset
   applyLanguage(currentLang);
   applyPreset('today');
@@ -664,40 +629,6 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   });
 
-  // The chat button reads the selection stored in the WhatsApp page, so keep the two the same
-  function sendMediaTypes(types) {
-    sendToActiveTab('SET_MEDIA_TYPES', { types: types }).then(function (res) {
-      // Remember a choice made while WhatsApp was not open, and deliver it next time
-      if (res && res.error) localStorage.setItem('wpp_media_types_pending', '1');
-      else localStorage.removeItem('wpp_media_types_pending');
-    });
-  }
-
-  function syncMediaTypes() {
-    if (localStorage.getItem('wpp_media_types_pending')) {
-      sendMediaTypes(JSON.parse(localStorage.getItem('wpp_media_types')));
-      return;
-    }
-    sendToActiveTab('GET_MEDIA_TYPES').then(function (res) {
-      if (!res || res.error) return;
-      var boxes = document.querySelectorAll('.media-chip input[type="checkbox"]');
-      if (!res.types) {
-        var shown = {};
-        boxes.forEach(function (box) {
-          shown[box.id.replace('type_', '')] = box.checked;
-        });
-        sendMediaTypes(shown);
-        return;
-      }
-      boxes.forEach(function (box) {
-        var value = res.types[box.id.replace('type_', '')];
-        if (typeof value === 'boolean') box.checked = value;
-      });
-      localStorage.setItem('wpp_media_types', JSON.stringify(res.types));
-    });
-  }
-
-  syncMediaTypes();
   checkStatus();
   var pollTimer = setInterval(function () {
     if (!activeChat && !isDownloading) {
