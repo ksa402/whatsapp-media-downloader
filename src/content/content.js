@@ -267,15 +267,20 @@
   // WhatsApp changes its page many times a second: look once per burst of changes
   let pending = false;
 
+  // After the extension is reloaded, the copy already on the page is cut off from it: nothing it shows
+  // would work, and calling the extension throws. So it leaves; refreshing the page brings the new one.
+  function retired() {
+    if (chrome.runtime?.id) return false;
+    watcher.disconnect();
+    window.removeEventListener('message', onEngineMessage);
+    window.WPP_MODAL?.close(); // stops its status checks
+    document.getElementById('wppSettingsModalHost')?.remove();
+    document.getElementById('wppChatActionGroup')?.remove();
+    return true;
+  }
+
   function onPageChange() {
-    // After the extension is reloaded this copy is cut off from it: its button would no longer follow
-    // anything, so it leaves. Refreshing the page brings the new one.
-    if (!chrome.runtime?.id) {
-      watcher.disconnect();
-      document.getElementById('wppChatActionGroup')?.remove();
-      return;
-    }
-    if (pending) return;
+    if (retired() || pending) return;
     pending = true;
     setTimeout(() => {
       pending = false;
@@ -299,10 +304,11 @@
   });
 
   // Handle events from page bridge (wa-bridge.js)
-  window.addEventListener('message', function (event) {
+  function onEngineMessage(event) {
     if (event.source !== window || !event.data || event.data.source !== 'WPP_BRIDGE_PAGE') {
       return;
     }
+    if (retired()) return;
 
     const action = event.data.action;
     const data = event.data.data || {};
@@ -360,5 +366,6 @@
 
     // Also forward to the toolbar popup; nobody listens when it is closed
     chrome.runtime.sendMessage({ source: 'WPP_PAGE_EVENT', action, data }).catch(() => {});
-  });
+  }
+  window.addEventListener('message', onEngineMessage);
 })();

@@ -1,5 +1,6 @@
 ## الجديد
 
+- إصلاح: خطأ `Extension context invalidated` بعد إعادة تحميل الإضافة وصفحة الواتساب مفتوحة.
 - اختيار التاريخ صار خانتين عاديتين (من وإلى) لا تتغيران من أنفسهما.
 - إصلاح: الزر داخل المحادثة يتبع اللغة المختارة دائماً.
 - إصلاح: التنزيل يقرأ رسائل التاريخ المطلوب فقط بدل تاريخ المحادثة كله، فصار أسرع ولا يتعلق في المحادثات الكبيرة.
@@ -9,6 +10,7 @@
 
 ## What's new
 
+- Fixed: the `Extension context invalidated` error after reloading the extension while WhatsApp is open.
 - Dates are two plain fields (from and to) that no longer change on their own.
 - Fixed: the button inside the chat always follows the chosen language.
 - Fixed: a download reads only the messages the chosen dates need instead of the whole history, so busy chats no longer hang.
