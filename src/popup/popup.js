@@ -24,6 +24,7 @@ document.addEventListener('DOMContentLoaded', () => {
     root: document.getElementById('app'),
     icon: '../icons/icon128.png',
     send,
+    askPermission: () => chrome.permissions.request({ permissions: ['nativeMessaging'] }),
   });
 
   chrome.runtime.onMessage.addListener((message, sender) => {

@@ -1292,6 +1292,46 @@
     return langObj[scope] || langObj.today;
   }
 
+  // the PDF option, in Arabic and English; other languages show the English words
+  Object.assign(I18N.ar, {
+    pdfTitle: 'تحويل Word وPowerPoint إلى PDF',
+    pdfConverting: 'تحويل إلى PDF',
+    pdfConverted: 'حُوّل إلى PDF:',
+    pdfNotConverted: 'ولم يتحول (بقي بصيغته الأصلية):',
+    pdfSetup: 'طريقة التثبيت',
+    pdfStatus_permission: 'فعّل الخيار أول مرة من أيقونة الإضافة أعلى المتصفح.',
+    pdfStatus_missing: 'ثبّت محوّل PDF على جهازك مرة واحدة.',
+    pdfStatus_forbidden: 'محوّل PDF لا يعرف هذه النسخة: أعد تثبيته بمعرّفها.',
+    pdfStatus_host: 'تعذر تشغيل محوّل PDF: أعد تثبيته.',
+    pdfStatus_office: 'Word أو PowerPoint غير مثبت، وملفاته ستبقى كما هي.',
+    pdfStatus_protected: 'الملف محمي بكلمة مرور.',
+    pdfStatus_timeout: 'استغرق التحويل وقتاً أطول من المسموح.',
+    pdfStatus_failed: 'تعذر على Office فتح الملف.',
+  });
+  Object.assign(I18N.en, {
+    pdfTitle: 'Word and PowerPoint to PDF',
+    pdfConverting: 'Converting to PDF',
+    pdfConverted: 'Converted to PDF:',
+    pdfNotConverted: 'Not converted (kept as they were):',
+    pdfSetup: 'How to install',
+    pdfStatus_permission: 'Turn it on the first time from the extension icon.',
+    pdfStatus_missing: 'Install the PDF converter on this computer once.',
+    pdfStatus_forbidden: 'The converter does not know this copy: install it again with this ID.',
+    pdfStatus_host: 'The PDF converter did not start: install it again.',
+    pdfStatus_office: 'Word or PowerPoint is missing; their files stay as they are.',
+    pdfStatus_protected: 'The file has a password.',
+    pdfStatus_timeout: 'The conversion took too long.',
+    pdfStatus_failed: 'Office could not open the file.',
+  });
+
+  /** "2 files were not converted", with the reason of the last one. */
+  global.WPP_PDF_PROBLEM = (language, { notConverted, convertCode }) => {
+    const words = I18N[language]?.pdfTitle ? I18N[language] : I18N.en;
+    const code = String(convertCode || '').startsWith('no-') ? 'office' : convertCode;
+    const why = words[`pdfStatus_${code}`] || words.pdfStatus_failed;
+    return `${words.pdfNotConverted} ${notConverted}. ${why}`;
+  };
+
   global.WPP_I18N = I18N;
   global.WPP_DETECT_LANG = detectInitialLanguage;
   global.WPP_SCOPE_LABELS = IN_CHAT_SCOPE_LABELS;

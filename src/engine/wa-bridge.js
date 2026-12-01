@@ -168,6 +168,42 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     return (name || 'file').replace(/[\\/:*?"<>|]/g, '_').trim();
   }
 
+  // what the converter on the user's computer opens; the type is also known without a file name
+  const OFFICE_FILE = /\.(docx?|docm|rtf|pptx?|pptm|ppsx?)$/i;
+  const OFFICE_MIME = {
+    'application/msword': 'doc',
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document': 'docx',
+    'application/vnd.ms-word.document.macroenabled.12': 'docm',
+    'application/rtf': 'rtf',
+    'text/rtf': 'rtf',
+    'application/vnd.ms-powerpoint': 'ppt',
+    'application/vnd.openxmlformats-officedocument.presentationml.presentation': 'pptx',
+    'application/vnd.openxmlformats-officedocument.presentationml.slideshow': 'ppsx',
+    'application/vnd.ms-powerpoint.presentation.macroenabled.12': 'pptm'
+  };
+
+  function officeType(msg) {
+    const named = OFFICE_FILE.exec(msg.filename || '');
+    if (named) return named[1].toLowerCase();
+    return OFFICE_MIME[String(msg.mimetype || '').split(';')[0].trim().toLowerCase()] || null;
+  }
+
+  const conversions = new Map(); // id → finish, answered by the content script
+
+  function convertToPdf(blob, ext) {
+    const id = 'pdf-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
+    return new Promise(function(resolve) {
+      const timer = setTimeout(function() { finish({ ok: false, code: 'timeout' }); }, 7 * 60 * 1000);
+      function finish(result) {
+        clearTimeout(timer);
+        conversions.delete(id);
+        resolve(result);
+      }
+      conversions.set(id, finish);
+      postToContent('CONVERT_REQUEST', { id: id, ext: ext, blob: blob });
+    });
+  }
+
   const PAGE_SIZE = 100;
   const MAX_PAGES = 300;
 
@@ -321,6 +357,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       const zip = new ZipClass();
       const filesToZip = [];
       const typeCounters = {};
+      const pdf = { converted: 0, notConverted: 0, convertCode: undefined };
 
       for (let i = 0; i < total; i++) {
         if (currentDownload.isCancelled) {
@@ -358,7 +395,27 @@ https://github.com/nodeca/pako/blob/main/LICENSE
           fileName: baseName
         });
 
-        const media = await downloadMediaWithTimeout(wpp, msg.id && (msg.id._serialized || msg.id));
+        let media = await downloadMediaWithTimeout(wpp, msg.id && (msg.id._serialized || msg.id));
+        const office = options.convertPdf && effType === 'document' && officeType(msg);
+        if (media && office && !currentDownload.isCancelled) {
+          postToContent('DOWNLOAD_PROGRESS', {
+            current: i + 1,
+            total: total,
+            percent: Math.round(((i + 1) / total) * 100),
+            fileName: baseName,
+            converting: true
+          });
+          const result = await convertToPdf(media, office);
+          if (result.ok) {
+            media = result.pdf;
+            baseName = baseName.replace(/\.(docx?|docm|rtf|pptx?|pptm|ppsx?|bin)$/i, '') + '.pdf';
+            pdf.converted++;
+          } else if (result.code !== 'cancelled') {
+            // the original goes into the zip, so nothing is lost
+            pdf.notConverted++;
+            pdf.convertCode = result.code;
+          }
+        }
         if (media) {
           filesToZip.push({
             folderName: folderName,
@@ -371,6 +428,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       const downloadedCount = filesToZip.length;
       report.downloaded = downloadedCount;
       report.downloadError = lastDownloadError || undefined;
+      if (options.convertPdf) report.pdf = pdf;
       logReport(wpp, report);
 
       if (downloadedCount === 0 && !currentDownload.isCancelled) {
@@ -415,11 +473,11 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         URL.revokeObjectURL(downloadUrl);
       }, 60000);
 
-      postToContent('DOWNLOAD_COMPLETE', {
+      postToContent('DOWNLOAD_COMPLETE', Object.assign({
         total: total,
         downloaded: downloadedCount,
         fileName: zipFileName
-      });
+      }, pdf));
     } catch (err) {
       console.warn('[WPP Downloader Lite] The download failed:', err);
       postToContent('DOWNLOAD_ERROR', { code: 'failed', detail: err.message });
@@ -448,8 +506,15 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         handleStartDownload(data || {});
         break;
       }
+      case 'CONVERT_RESULT': {
+        const finish = data && conversions.get(data.id);
+        if (finish) finish(data);
+        break;
+      }
       case 'STOP_DOWNLOAD': {
         currentDownload.isCancelled = true;
+        // a file waiting for its PDF goes in as it is
+        conversions.forEach(function(finish) { finish({ ok: false, code: 'cancelled' }); });
         postToContent('DOWNLOAD_STOPPING', { code: 'stopping' });
         break;
       }

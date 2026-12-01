@@ -8,6 +8,7 @@
   // both come from extension storage, so the popup, the dialog and the button always agree
   let activeLang = window.WPP_DETECT_LANG();
   let activeScope = 'today';
+  let convertPdf = false; // Word and PowerPoint files go into the zip as PDF
 
   function getScopeButtonLabel() {
     if (typeof window.WPP_GET_SCOPE_LABEL === 'function') {
@@ -55,10 +56,15 @@
     return engine;
   }
 
+  const toEngine = (action, data) => window.postMessage({ source: 'WPP_BRIDGE_CONTENT', action, data }, '*');
+
   /** Hand a request to the engine inside the page. */
   async function sendToEngine(action, data = {}) {
     await loadEngine();
-    window.postMessage({ source: 'WPP_BRIDGE_CONTENT', action, data }, '*');
+    // every way of starting a download passes here, so the option applies to all of them
+    if (action === 'START_DOWNLOAD') data = { ...data, convertPdf };
+    if (action === 'STOP_DOWNLOAD') window.WPP_PDF.abort();
+    toEngine(action, data);
   }
   window.WPP_SEND = sendToEngine;
 
@@ -251,8 +257,9 @@
     }
   }
 
-  chrome.storage?.local.get(['uiLang', 'quickScope'], (stored) => {
+  chrome.storage?.local.get(['uiLang', 'quickScope', 'pdfConvert'], (stored) => {
     activeLang = stored.uiLang || activeLang;
+    convertPdf = Boolean(stored.pdfConvert);
     // earlier versions kept the range in the page's own storage
     activeScope = stored.quickScope || localStorage.getItem('wpp_popup_scope') || activeScope;
     if (!stored.quickScope) chrome.storage.local.set({ quickScope: activeScope });
@@ -261,6 +268,7 @@
   chrome.storage?.onChanged.addListener((changes) => {
     if (changes.uiLang) activeLang = changes.uiLang.newValue;
     if (changes.quickScope) activeScope = changes.quickScope.newValue;
+    if (changes.pdfConvert) convertPdf = Boolean(changes.pdfConvert.newValue);
     if ((changes.uiLang || changes.quickScope) && !isQuickDownloading) resetTodayButton();
   });
 
@@ -274,6 +282,7 @@
     watcher.disconnect();
     window.removeEventListener('message', onEngineMessage);
     window.WPP_MODAL?.close(); // stops its status checks
+    window.WPP_PDF?.abort();
     document.getElementById('wppSettingsModalHost')?.remove();
     document.getElementById('wppChatActionGroup')?.remove();
     return true;
@@ -314,6 +323,17 @@
     const data = event.data.data || {};
     const t = getI18n();
 
+    // a file for the converter: answered to the engine, and nobody else needs to see it
+    if (action === 'CONVERT_REQUEST') {
+      if (convertPdf) window.WPP_PDF.convert(data).then((result) => toEngine('CONVERT_RESULT', result));
+      else toEngine('CONVERT_RESULT', { id: data.id, ok: false, code: 'cancelled' });
+      return;
+    }
+    const ended = ['DOWNLOAD_COMPLETE', 'DOWNLOAD_ERROR', 'DOWNLOAD_EMPTY'];
+    // "busy" refuses a second download while the first one goes on; after "cancelled" the engine
+    // still reports the files it zips as complete
+    if (ended.includes(action) && data.code !== 'busy') window.WPP_PDF.close();
+
     // Forward to in-page modal
     if (window.WPP_MODAL) {
       window.WPP_MODAL.handlePageEvent(action, data);
@@ -327,10 +347,8 @@
           break;
         }
         case 'DOWNLOAD_PROGRESS': {
-          setButtonState(
-            'busy',
-            (data.current || 0) + '/' + (data.total || 0) + ' (' + (data.percent || 0) + '%)',
-          );
+          const count = (data.current || 0) + '/' + (data.total || 0);
+          setButtonState('busy', (data.converting ? 'PDF ' : '') + count + ' (' + (data.percent || 0) + '%)');
           break;
         }
         case 'DOWNLOAD_STATUS': {
@@ -340,8 +358,17 @@
           break;
         }
         case 'DOWNLOAD_COMPLETE': {
-          setButtonState('done', (t.inChatDone || 'Downloaded') + ' (' + data.downloaded + ')');
-          setTimeout(resetTodayButton, 4000);
+          const done = (t.inChatDone || 'Downloaded') + ' (' + data.downloaded + ')';
+          if (data.notConverted) {
+            // downloaded, but some files stayed as they were: say so, with the reason on hover
+            setButtonState('empty', done + ' · PDF ✕ ' + data.notConverted);
+            const button = document.getElementById('wppChatTodayBtn');
+            if (button) button.title = window.WPP_PDF_PROBLEM(activeLang, data);
+            setTimeout(resetTodayButton, 6000);
+          } else {
+            setButtonState('done', done);
+            setTimeout(resetTodayButton, 4000);
+          }
           break;
         }
         case 'DOWNLOAD_EMPTY': {

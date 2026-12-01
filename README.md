@@ -21,6 +21,7 @@ Download the media of a WhatsApp Web chat as an organised ZIP file.
 - Photos, documents, videos, audio, voice notes and stickers
 - Date presets and a custom date range
 - Download button inside the chat header
+- Optional: Word and PowerPoint files arrive in the zip as PDF ([how](#pdf-conversion))
 - Multilingual interface
 
 ## Install
@@ -42,6 +43,30 @@ To run it from source:
 1. Open a chat on [WhatsApp Web](https://web.whatsapp.com).
 2. Choose the media types and dates, then download.
 
+## PDF conversion
+
+When the option is on, every Word or PowerPoint file in a download is turned into PDF before it goes into the zip, by the **Microsoft Office installed on your computer** — the same result as *Save as PDF*, so layout, fonts, Arabic text and slide designs stay as they are. Files are never uploaded anywhere.
+
+You need Windows and Microsoft Office (Word and PowerPoint, 2013 or newer).
+
+1. Download [whatsapp-pdf-converter.zip](https://github.com/ksa402/whatsapp-media-downloader/releases/latest/download/whatsapp-pdf-converter.zip), extract it and double-click `install.bat` (once, no administrator rights).
+2. If you loaded the extension yourself (**Load unpacked**), paste the ID shown under the option when the installer asks. With the store version just press Enter.
+3. Open the extension from the browser toolbar and turn on **Word and PowerPoint to PDF**. The browser asks once to let the extension talk to the converter.
+
+Files: `.doc` `.docx` `.docm` `.rtf` `.ppt` `.pptx` `.pptm` `.pps` `.ppsx`. A file that cannot be converted (for example one with a password, or one that takes more than five minutes) goes into the zip as it was, and the extension tells you how many. Macros never run. `uninstall.bat` removes the converter.
+
+### تحويل Word وPowerPoint إلى PDF
+
+عند تشغيل الخيار، ينزل كل ملف Word أو PowerPoint داخل الملف المضغوط بصيغة PDF. التحويل يتم ببرامج **Microsoft Office المثبتة على جهازك** (مثل «حفظ كـ PDF»)، فيبقى التنسيق والتصميم والخط العربي كما هو، ولا يُرفع أي ملف لأي موقع.
+
+المتطلبات: ويندوز وMicrosoft Office (وورد وباوربوينت 2013 أو أحدث).
+
+1. نزّل [whatsapp-pdf-converter.zip](https://github.com/ksa402/whatsapp-media-downloader/releases/latest/download/whatsapp-pdf-converter.zip) وفك الضغط ثم شغّل `install.bat` (مرة واحدة، بدون صلاحيات المدير).
+2. إذا حمّلت الإضافة يدوياً (**Load unpacked**) الصق المعرّف الظاهر تحت الخيار عندما يطلبه المثبّت، ومع نسخة المتجر اضغط Enter فقط.
+3. افتح الإضافة من أيقونتها أعلى المتصفح وشغّل **تحويل Word وPowerPoint إلى PDF**، ووافق على طلب المتصفح مرة واحدة.
+
+الملف الذي يتعذر تحويله (محمي بكلمة مرور مثلاً) ينزل بصيغته الأصلية مع تنبيه بعدد هذه الملفات. وحدات الماكرو لا تعمل أبداً.
+
 ## Permissions and privacy
 
 | Access | Why |
@@ -49,6 +74,7 @@ To run it from source:
 | `activeTab` | Talks to the current tab from the popup |
 | `storage` | Saves the language and the quick button's range |
 | `web.whatsapp.com` | Runs only on WhatsApp Web |
+| `nativeMessaging` (optional) | Asked for only if you turn PDF conversion on: talks to the converter on your computer |
 
 Files are collected and zipped in your browser. The usage statistics built into WA-JS are switched off.
 
@@ -64,8 +90,9 @@ src/                 # the extension itself
 ├── icons/           # extension icons
 ├── popup/           # toolbar popup
 └── shared/          # the design and code every popup shares
+converter/           # the optional PDF converter (Windows + Office)
 store/               # Chrome Web Store images
-tools/package.py     # builds the store upload
+tools/package.py     # builds the store upload and the converter download
 ```
 
 ## Development

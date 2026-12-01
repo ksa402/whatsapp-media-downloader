@@ -3,7 +3,7 @@
   "default_locale": "en",
   "name": "__MSG_appName__",
   "description": "__MSG_appDesc__",
-  "version": "1.1.2",
+  "version": "1.2.0",
   "icons": {
     "16": "icons/icon16.png",
     "32": "icons/icon32.png",
@@ -30,6 +30,7 @@
         "shared/ui.js",
         "shared/panel.js",
         "content/ui-modal.js",
+        "content/pdf.js",
         "content/content.js"
       ],
       "run_at": "document_idle"
@@ -42,5 +43,6 @@
     }
   ],
   "permissions": ["activeTab", "storage"],
+  "optional_permissions": ["nativeMessaging"],
   "host_permissions": ["*://web.whatsapp.com/*"]
 }

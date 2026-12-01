@@ -29,6 +29,9 @@
     failed: 'downloadError',
   };
 
+  const SETUP_URL = 'https://github.com/ksa402/whatsapp-media-downloader#pdf-conversion';
+  const STORE_ID = 'ikbcmjgjadgjbegnkhjmfjhnbioolkik';
+
   const chip = (type, name, value, key) =>
     `<label class="chip"><input type="${type}" name="${name}" value="${value}" /><span data-t="${key}"></span></label>`;
 
@@ -44,6 +47,15 @@
       <section>
         <h2 data-t="mediaTypes"></h2>
         <div class="chips">${TYPES.map(([type, key]) => chip('checkbox', 'type', type, key)).join('')}</div>
+        <label class="row" style="margin-top: 6px">
+          <span data-t="pdfTitle"></span>
+          <input type="checkbox" class="switch" data-el="pdf" />
+        </label>
+        <p class="notice" data-el="pdfNotice" role="status" hidden>
+          <span data-el="pdfText"></span>
+          <a class="link" data-el="pdfHelp" data-t="pdfSetup" href="${SETUP_URL}" target="_blank" rel="noopener"></a>
+          <small class="hint" data-el="pdfId" dir="ltr"></small>
+        </p>
       </section>
       <section>
         <div class="between"><h2 data-t="dateRange"></h2><span class="hint" data-el="summary"></span></div>
@@ -102,9 +114,10 @@
   }
 
   /**
-   * options: root (element to fill), icon, closable, send(action, data) → Promise<boolean delivered>
+   * options: root (element to fill), icon, closable, send(action, data) → Promise<boolean delivered>,
+   * askPermission() → Promise<boolean>, only where the browser lets the page ask (the popup)
    */
-  function mount({ root, icon, closable = false, send }) {
+  function mount({ root, icon, closable = false, send, askPermission }) {
     root.classList.add('dense');
     root.innerHTML = markup(icon, closable);
     const $ = (name) => root.querySelector(`[data-el="${name}"]`);
@@ -120,6 +133,7 @@
     let notice = null; // { key, kind, extra }
     let progress = null; // { text | key, percent }
     let timer = 0;
+    let pdfProblem = null; // why files cannot be converted: permission, missing, forbidden, host, office
 
     const t = (key) => global.UI.t(key);
     const format = (date) => {
@@ -157,7 +171,21 @@
       }
     }
 
+    function renderPdf() {
+      $('pdfNotice').hidden = !pdfProblem;
+      if (!pdfProblem) return;
+      const install = ['missing', 'forbidden', 'host'].includes(pdfProblem);
+      $('pdfNotice').dataset.kind = 'error';
+      $('pdfText').textContent = t(`pdfStatus_${pdfProblem}`);
+      $('pdfHelp').hidden = !install;
+      // a copy loaded by hand has its own ID, which the converter's installer asks for
+      const id = global.chrome?.runtime?.id;
+      $('pdfId').hidden = !install || !id || id === STORE_ID;
+      $('pdfId').textContent = id ? `ID: ${id}` : '';
+    }
+
     function render() {
+      renderPdf();
       $('chat').textContent = chat.name ?? t(chat.key);
       $('state').dataset.state = chat.name ? 'on' : chat.key === 'openWhatsAppFirst' ? 'warn' : 'idle';
       $('summary').textContent = summary();
@@ -166,7 +194,13 @@
       $('stop').hidden = !running;
       $('stop').disabled = stopping;
       $('stop').textContent = t(stopping ? 'stopping' : 'btnStop');
-      $('notice').textContent = notice ? [t(notice.key), notice.extra].filter(Boolean).join(' ') : '';
+      const pdf = notice?.pdf;
+      const pdfResult = pdf?.notConverted
+        ? global.WPP_PDF_PROBLEM(global.UI.language, pdf)
+        : pdf?.converted && `${t('pdfConverted')} ${pdf.converted}`;
+      $('notice').textContent = notice
+        ? [t(notice.key), notice.extra, pdfResult].filter(Boolean).join(' ')
+        : '';
       $('notice').dataset.kind = notice?.kind || '';
       $('progress').hidden = !progress;
       if (progress) {
@@ -241,6 +275,47 @@
     $('scope').addEventListener('change', () => chrome.storage?.local.set({ quickScope: $('scope').value }));
     chrome.storage?.local.get({ quickScope: 'today' }, (stored) => ($('scope').value = stored.quickScope));
 
+    const askConverter = () =>
+      global.chrome?.runtime?.sendMessage({ source: 'WPP_PDF_CHECK' }).catch(() => null);
+
+    /** Says why conversion would not work, so it is known before downloading. */
+    async function checkPdf() {
+      const reply = $('pdf').checked ? await askConverter() : null;
+      if (!$('pdf').checked || !reply) pdfProblem = null;
+      else if (reply.status !== 'ready') pdfProblem = reply.status;
+      else pdfProblem = reply.word && reply.powerpoint ? null : 'office';
+      renderPdf();
+    }
+
+    function showPdf(on) {
+      $('pdf').checked = Boolean(on);
+      checkPdf();
+    }
+
+    $('pdf').addEventListener('change', async () => {
+      pdfProblem = null;
+      renderPdf();
+      if (!$('pdf').checked) return chrome.storage?.local.set({ pdfConvert: false });
+      // asking must be the first thing done with the click, or the browser refuses to ask
+      const allowed = askPermission
+        ? await askPermission().catch(() => false)
+        : (await askConverter())?.status !== 'permission';
+      if (!allowed) {
+        $('pdf').checked = false;
+        // the dialog inside WhatsApp cannot ask: the popup has to, once
+        pdfProblem = askPermission ? null : 'permission';
+        return renderPdf();
+      }
+      await chrome.storage?.local.set({ pdfConvert: true });
+      checkPdf();
+    });
+    global.chrome?.storage?.local.get({ pdfConvert: false }, (stored) => showPdf(stored.pdfConvert));
+    global.chrome?.storage?.onChanged.addListener((changes) => {
+      if (changes.pdfConvert && changes.pdfConvert.newValue !== $('pdf').checked) {
+        showPdf(changes.pdfConvert.newValue);
+      }
+    });
+
     async function poll() {
       const delivered = await send('GET_STATUS');
       if (!delivered) {
@@ -260,6 +335,7 @@
         else showDates();
         render();
         poll();
+        if ($('pdf').checked) checkPdf(); // the converter may have been installed meanwhile
         clearInterval(timer);
         timer = setInterval(poll, 2000); // also notices when another chat is opened
       },
@@ -283,18 +359,21 @@
             running = true;
             progress = { text: `0 / ${data.total}`, percent: 0 };
             break;
-          case 'DOWNLOAD_PROGRESS':
+          case 'DOWNLOAD_PROGRESS': {
             running = true;
+            const doing = data.converting ? `${t('pdfConverting')} ` : '';
             progress = {
-              text: `${data.current} / ${data.total}  ${data.fileName || ''}`,
+              text: `${doing}${data.current} / ${data.total}  ${data.fileName || ''}`,
               percent: data.percent,
             };
             break;
+          }
           case 'DOWNLOAD_COMPLETE':
             finish({
               key: 'downloadSuccess',
-              kind: 'success',
+              kind: data.notConverted ? 'error' : 'success',
               extra: `(${data.downloaded} / ${data.total})`,
+              pdf: data,
             });
             return;
           case 'DOWNLOAD_CANCELLED':
