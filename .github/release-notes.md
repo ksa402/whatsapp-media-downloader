@@ -1,14 +1,12 @@
 ## الجديد
 
-- خيار جديد: **تحويل Word وPowerPoint إلى PDF** تلقائياً داخل الملف المضغوط، ببرامج Office المثبتة على جهازك، فيبقى التنسيق كما هو ولا تُرفع الملفات لأي موقع.
-- يعمل من نافذة الإضافة ومن الزر داخل المحادثة، ويمكن إيقافه في أي وقت.
-- يحتاج مرة واحدة تثبيت المحوّل: نزّل `whatsapp-pdf-converter.zip` من الأسفل وشغّل `install.bat` ([الشرح](https://github.com/ksa402/whatsapp-media-downloader#pdf-conversion)).
+- تقويم جديد لاختيار التاريخ: الأشهر بالأرقام (1 إلى 12) وتختار الشهر بضغطة واحدة، والتاريخ يظهر بالأرقام مثل `5/12/2026`.
+- تحدد أول يوم وآخر يوم من نفس النافذة، وتظهر الأيام بينهما مظللة.
 
 ## What's new
 
-- New option: **Word and PowerPoint to PDF**. The files arrive in the zip as PDF, converted by the Office on your computer, so they look the same and are never uploaded.
-- Works from the popup and from the button in the chat; off unless you turn it on.
-- Needs the converter once: download `whatsapp-pdf-converter.zip` below and run `install.bat` ([instructions](https://github.com/ksa402/whatsapp-media-downloader#pdf-conversion)).
+- A new date picker: months are numbers, any month is one tap away, and dates read like `5/12/2026`.
+- The first and last day are picked on the same sheet, with the days between them highlighted.
 
 ## التثبيت
 

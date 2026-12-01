@@ -1292,6 +1292,29 @@
     return langObj[scope] || langObj.today;
   }
 
+  // the date picker
+  for (const [code, [calMonth, calDone]] of Object.entries({
+    ar: ['الشهر', 'تم'],
+    en: ['Month', 'Done'],
+    es: ['Mes', 'Listo'],
+    pt: ['Mês', 'Concluir'],
+    hi: ['महीना', 'हो गया'],
+    fil: ['Buwan', 'Tapos'],
+    id: ['Bulan', 'Selesai'],
+    tr: ['Ay', 'Tamam'],
+    fr: ['Mois', 'OK'],
+    de: ['Monat', 'Fertig'],
+    it: ['Mese', 'Fine'],
+    ru: ['Месяц', 'Готово'],
+    zh: ['月份', '完成'],
+    ja: ['月', '完了'],
+    ko: ['월', '완료'],
+    ur: ['مہینہ', 'ہو گیا'],
+    fa: ['ماه', 'تأیید'],
+  })) {
+    Object.assign(I18N[code], { calMonth, calDone });
+  }
+
   // the PDF option, in Arabic and English; other languages show the English words
   Object.assign(I18N.ar, {
     pdfTitle: 'تحويل Word وPowerPoint إلى PDF',

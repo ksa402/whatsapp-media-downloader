@@ -19,7 +19,7 @@ Download the media of a WhatsApp Web chat as an organised ZIP file.
 
 - One shared design in Arabic and English, light or dark with your system
 - Photos, documents, videos, audio, voice notes and stickers
-- Date presets and a custom date range
+- Date presets, and a calendar with numbered months for any other range
 - Download button inside the chat header
 - Optional: Word and PowerPoint files arrive in the zip as PDF ([how](#pdf-conversion))
 - Multilingual interface

@@ -35,10 +35,21 @@
   const chip = (type, name, value, key) =>
     `<label class="chip"><input type="${type}" name="${name}" value="${value}" /><span data-t="${key}"></span></label>`;
 
+  const dateField = (name) => `
+    <label><small data-t="${name}"></small>
+      <button type="button" class="select" data-el="${name}"
+        style="display: flex; justify-content: space-between; align-items: center; cursor: pointer; padding-block: 5px">
+        <b dir="ltr"></b>
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+          <path d="M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1ZM4 10h16M8 3v4M16 3v4" />
+        </svg>
+      </button>
+    </label>`;
+
   const markup = (icon, closable) => `
     <header class="head">
       <img src="${icon}" alt="" />
-      <div><h1 data-t="title"></h1><p>WhatsApp Web</p></div>
+      <div><h1 data-t="title" style="font-size: 14px; line-height: 1.3"></h1></div>
       <select class="lang" data-ui="lang" aria-label="Language"></select>
       ${closable ? '<button class="lang" type="button" data-el="close" aria-label="Close">✕</button>' : ''}
     </header>
@@ -46,7 +57,7 @@
     <main>
       <section>
         <h2 data-t="mediaTypes"></h2>
-        <div class="chips">${TYPES.map(([type, key]) => chip('checkbox', 'type', type, key)).join('')}</div>
+        <div class="chips" style="font-size: 12px">${TYPES.map(([type, key]) => chip('checkbox', 'type', type, key)).join('')}</div>
         <label class="row" style="margin-top: 6px">
           <span data-t="pdfTitle"></span>
           <input type="checkbox" class="switch" data-el="pdf" />
@@ -59,12 +70,12 @@
       </section>
       <section>
         <div class="between"><h2 data-t="dateRange"></h2><span class="hint" data-el="summary"></span></div>
-        <div class="chips">${Object.keys(PRESETS)
+        <div class="chips" style="font-size: 12px">${Object.keys(PRESETS)
           .map((preset) => chip('radio', 'preset', preset, preset))
           .join('')}</div>
         <div class="range">
-          <label><small data-t="from"></small><input type="date" data-el="from" /></label>
-          <label><small data-t="to"></small><input type="date" data-el="to" /></label>
+          ${dateField('from')}
+          ${dateField('to')}
         </div>
       </section>
       <section>
@@ -105,13 +116,6 @@
     return date;
   };
   const sameDay = (a, b) => a.toDateString() === b.toDateString();
-  const pad = (n) => String(n).padStart(2, '0');
-  const toField = (date) => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
-  /** The date in a field, or null while it is empty or still being typed (years like 0020). */
-  function fromField(text) {
-    const [year, month, date] = text.split('-').map(Number);
-    return year >= 2009 ? new Date(year, month - 1, date) : null;
-  }
 
   /**
    * options: root (element to fill), icon, closable, send(action, data) → Promise<boolean delivered>,
@@ -136,16 +140,6 @@
     let pdfProblem = null; // why files cannot be converted: permission, missing, forbidden, host, office
 
     const t = (key) => global.UI.t(key);
-    const format = (date) => {
-      const locale = global.UI.language === 'fil' ? 'fil' : global.UI.language;
-      // Latin digits and the Gregorian calendar, which is what WhatsApp shows
-      return date.toLocaleDateString(`${locale}-u-ca-gregory-nu-latn`, {
-        day: 'numeric',
-        month: 'short',
-        year: 'numeric',
-      });
-    };
-
     // the two dates in order, whichever field holds the earlier one
     const period = () => (start <= end ? [start, end] : [end, start]);
 
@@ -154,21 +148,10 @@
       if (sameDay(first, last)) {
         if (sameDay(first, day())) return t('todayOnly');
         if (sameDay(first, day(1))) return t('yesterdayOnly');
-        return format(first);
+        return global.WPP_CALENDAR.numeric(first);
       }
       if (sameDay(first, day(1)) && sameDay(last, day())) return t('todayAndYesterday');
       return `${Math.round((last - first) / 86400000) + 1} ${t('daysCount')}`;
-    }
-
-    /** The fields are written only when a preset changes the dates, never while the user edits them. */
-    function showDates() {
-      for (const [name, date] of [
-        ['from', start],
-        ['to', end],
-      ]) {
-        $(name).max = toField(day());
-        $(name).value = toField(date);
-      }
     }
 
     function renderPdf() {
@@ -189,6 +172,12 @@
       $('chat').textContent = chat.name ?? t(chat.key);
       $('state').dataset.state = chat.name ? 'on' : chat.key === 'openWhatsAppFirst' ? 'warn' : 'idle';
       $('summary').textContent = summary();
+      for (const [name, date] of [
+        ['from', start],
+        ['to', end],
+      ]) {
+        $(name).querySelector('b').textContent = global.WPP_CALENDAR.numeric(date);
+      }
       $('download').hidden = running;
       $('download').disabled = !chat.name;
       $('stop').hidden = !running;
@@ -216,7 +205,6 @@
       start = day(from);
       end = day(to);
       presets.forEach((radio) => (radio.checked = radio.value === name));
-      showDates();
       render();
     }
 
@@ -228,18 +216,22 @@
     }
 
     presets.forEach((radio) => radio.addEventListener('change', () => usePreset(radio.value)));
-    for (const name of ['from', 'to']) {
-      $(name).addEventListener('input', () => {
-        const date = fromField($(name).value);
-        if (!date) return;
-        if (name === 'from') start = date;
-        else end = date;
+    const calendar = global.WPP_CALENDAR.create({
+      root,
+      t,
+      language: () => global.UI.language,
+      onPick(from, to) {
+        [start, end] = [from, to];
         preset = null;
         presets.forEach((radio) => (radio.checked = false));
         render();
+      },
+    });
+    for (const name of ['from', 'to']) {
+      $(name).addEventListener('click', () => {
+        const [first, last] = period();
+        calendar.open(name, first, last);
       });
-      // leaving a field half filled shows the date that is actually in use
-      $(name).addEventListener('blur', () => ($(name).value = toField(name === 'from' ? start : end)));
     }
 
     $('download').addEventListener('click', async () => {
@@ -332,7 +324,6 @@
         if (!running) notice = null;
         // a preset is worked out again, so "today" is still today tomorrow
         if (preset) usePreset(preset);
-        else showDates();
         render();
         poll();
         if ($('pdf').checked) checkPdf(); // the converter may have been installed meanwhile
@@ -340,6 +331,7 @@
         timer = setInterval(poll, 2000); // also notices when another chat is opened
       },
       close() {
+        calendar.close();
         clearInterval(timer);
       },
       /** An event from the page engine. */
