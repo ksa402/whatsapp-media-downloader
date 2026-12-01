@@ -1292,6 +1292,29 @@
     return langObj[scope] || langObj.today;
   }
 
+  // the last 30 days
+  for (const [code, last30] of Object.entries({
+    ar: 'آخر شهر',
+    en: 'Last Month',
+    es: 'Último mes',
+    pt: 'Último mês',
+    hi: 'पिछला महीना',
+    fil: 'Huling Buwan',
+    id: 'Sebulan',
+    tr: 'Son 1 Ay',
+    fr: 'Dernier mois',
+    de: 'Letzter Monat',
+    it: 'Ultimo mese',
+    ru: 'За месяц',
+    zh: '最近一个月',
+    ja: '過去1か月',
+    ko: '최근 1개월',
+    ur: 'پچھلا مہینہ',
+    fa: 'ماه گذشته',
+  })) {
+    I18N[code].last30 = last30;
+  }
+
   // the date picker
   for (const [code, [calMonth, calDone]] of Object.entries({
     ar: ['الشهر', 'تم'],

@@ -16,7 +16,13 @@
   ];
   const DEFAULT_TYPES = ['image', 'document'];
   // preset → [days back for the start, days back for the end]
-  const PRESETS = { today: [0, 0], yesterday: [1, 1], todayAndYesterday: [1, 0], last7: [6, 0] };
+  const PRESETS = {
+    today: [0, 0],
+    yesterday: [1, 1],
+    todayAndYesterday: [1, 0],
+    last7: [6, 0],
+    last30: [29, 0],
+  };
   const SCOPES = ['today', '2days', '3days', '7days'];
   // what the page engine reports → dictionary key
   const MESSAGES = {
@@ -32,8 +38,10 @@
   const SETUP_URL = 'https://github.com/ksa402/whatsapp-media-downloader#pdf-conversion';
   const STORE_ID = 'ikbcmjgjadgjbegnkhjmfjhnbioolkik';
 
-  const chip = (type, name, value, key) =>
-    `<label class="chip"><input type="${type}" name="${name}" value="${value}" /><span data-t="${key}"></span></label>`;
+  const chip = (type, name, value, key, style = '') =>
+    `<label class="chip" style="${style}"><input type="${type}" name="${name}" value="${value}" /><span data-t="${key}"></span></label>`;
+  // five presets keep the popup's height by sitting side by side, each as wide as its words need
+  const PRESET_STYLE = 'flex: 1 1 auto; gap: 4px; padding-inline: 6px; white-space: nowrap';
 
   const dateField = (name) => `
     <label><small data-t="${name}"></small>
@@ -70,8 +78,10 @@
       </section>
       <section>
         <div class="between"><h2 data-t="dateRange"></h2><span class="hint" data-el="summary"></span></div>
-        <div class="chips" style="font-size: 12px">${Object.keys(PRESETS)
-          .map((preset) => chip('radio', 'preset', preset, preset))
+        <div class="chips" style="font-size: 12px; display: flex; flex-wrap: wrap; gap: 4px">${Object.keys(
+          PRESETS,
+        )
+          .map((preset) => chip('radio', 'preset', preset, preset, PRESET_STYLE))
           .join('')}</div>
         <div class="range">
           ${dateField('from')}

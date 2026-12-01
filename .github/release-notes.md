@@ -1,10 +1,12 @@
 ## الجديد
 
+- خيار سريع جديد: **آخر شهر** (آخر 30 يوماً مع اليوم).
 - تقويم جديد لاختيار التاريخ: الأشهر بالأرقام (1 إلى 12) وتختار الشهر بضغطة واحدة، والتاريخ يظهر بالأرقام مثل `5/12/2026`.
 - تحدد أول يوم وآخر يوم من نفس النافذة، وتظهر الأيام بينهما مظللة.
 
 ## What's new
 
+- A new preset: **Last Month** (the last 30 days, today included).
 - A new date picker: months are numbers, any month is one tap away, and dates read like `5/12/2026`.
 - The first and last day are picked on the same sheet, with the days between them highlighted.
 
