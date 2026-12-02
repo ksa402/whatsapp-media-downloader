@@ -58,6 +58,7 @@
     <header class="head">
       <img src="${icon}" alt="" />
       <div><h1 data-t="title" style="font-size: 14px; line-height: 1.3"></h1></div>
+      <input type="checkbox" class="switch" data-el="enabled" />
       <select class="lang" data-ui="lang" aria-label="Language"></select>
       ${closable ? '<button class="lang" type="button" data-el="close" aria-label="Close">✕</button>' : ''}
     </header>
@@ -179,6 +180,7 @@
 
     function render() {
       renderPdf();
+      $('enabled').title = $('enabled').ariaLabel = t('enabled');
       $('chat').textContent = chat.name ?? t(chat.key);
       $('state').dataset.state = chat.name ? 'on' : chat.key === 'openWhatsAppFirst' ? 'warn' : 'idle';
       $('summary').textContent = summary();
@@ -271,6 +273,15 @@
       render();
       send('STOP_DOWNLOAD');
     });
+
+    // the whole extension can be switched off; the page's buttons follow at once
+    chrome.storage?.local.get(
+      { enabled: true },
+      (stored) => ($('enabled').checked = stored.enabled !== false),
+    );
+    $('enabled').addEventListener('change', () =>
+      chrome.storage?.local.set({ enabled: $('enabled').checked }),
+    );
 
     // the quick button's range is shared by the popup, the dialog and the button itself
     // storage is missing until the browser reloads an updated extension: the panel must still appear

@@ -195,6 +195,7 @@
   }
 
   function injectHeaderControls() {
+    if (!enabled) return;
     injectStyles();
 
     const mainHeader = document.querySelector('#main header');
@@ -257,7 +258,19 @@
     }
   }
 
-  chrome.storage?.local.get(['uiLang', 'quickScope', 'pdfConvert'], (stored) => {
+  // the popup's switch turns the whole extension off
+  let enabled = true;
+  function applyEnabled() {
+    if (enabled) return onPageChange();
+    window.WPP_MODAL?.close();
+    window.WPP_PDF?.abort();
+    document.getElementById('wppSettingsModalHost')?.remove();
+    document.getElementById('wppChatActionGroup')?.remove();
+  }
+
+  chrome.storage?.local.get(['uiLang', 'quickScope', 'pdfConvert', 'enabled'], (stored) => {
+    enabled = stored.enabled !== false;
+    applyEnabled();
     activeLang = stored.uiLang || activeLang;
     convertPdf = Boolean(stored.pdfConvert);
     // earlier versions kept the range in the page's own storage
@@ -269,6 +282,10 @@
     if (changes.uiLang) activeLang = changes.uiLang.newValue;
     if (changes.quickScope) activeScope = changes.quickScope.newValue;
     if (changes.pdfConvert) convertPdf = Boolean(changes.pdfConvert.newValue);
+    if (changes.enabled) {
+      enabled = changes.enabled.newValue !== false;
+      applyEnabled();
+    }
     if ((changes.uiLang || changes.quickScope) && !isQuickDownloading) resetTodayButton();
   });
 

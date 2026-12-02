@@ -1292,6 +1292,29 @@
     return langObj[scope] || langObj.today;
   }
 
+  // the switch that turns the extension off
+  for (const [code, enabled] of Object.entries({
+    ar: 'تشغيل الإضافة',
+    en: 'Extension on',
+    es: 'Extensión activada',
+    pt: 'Extensão ativada',
+    hi: 'एक्सटेंशन चालू',
+    fil: 'Naka-on ang extension',
+    id: 'Ekstensi aktif',
+    tr: 'Eklenti açık',
+    fr: 'Extension activée',
+    de: 'Erweiterung an',
+    it: 'Estensione attiva',
+    ru: 'Расширение включено',
+    zh: '启用扩展',
+    ja: '拡張機能をオン',
+    ko: '확장 프로그램 켜기',
+    ur: 'ایکسٹینشن آن',
+    fa: 'افزونه روشن',
+  })) {
+    I18N[code].enabled = enabled;
+  }
+
   // the last 30 days
   for (const [code, last30] of Object.entries({
     ar: 'آخر شهر',
