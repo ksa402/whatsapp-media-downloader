@@ -1,5 +1,6 @@
 ## الجديد
 
+- دعم ثلاث لغات جديدة: **البنغالية والهندية والأردية** (النافذة والأزرار داخل الصفحة، والأردية من اليمين لليسار).
 - مفتاح في أعلى النافذة لإطفاء الإضافة تماماً (تختفي أزرارها من واتساب).
 - خيار سريع جديد: **آخر شهر** (آخر 30 يوماً مع اليوم).
 - تقويم جديد لاختيار التاريخ: الأشهر بالأرقام (1 إلى 12) وتختار الشهر بضغطة واحدة، والتاريخ يظهر بالأرقام مثل `5/12/2026`.
@@ -7,6 +8,7 @@
 
 ## What's new
 
+- Three new languages: **Bengali, Hindi and Urdu** (popup and on-page text; Urdu reads right to left).
 - A switch at the top of the window turns the extension off completely (its buttons disappear from WhatsApp).
 - A new preset: **Last Month** (the last 30 days, today included).
 - A new date picker: months are numbers, any month is one tap away, and dates read like `5/12/2026`.
