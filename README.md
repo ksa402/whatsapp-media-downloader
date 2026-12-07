@@ -6,7 +6,7 @@
 
 Download the media of a WhatsApp Web chat as an organised ZIP file.
 
-<a href="https://chromewebstore.google.com/detail/ikbcmjgjadgjbegnkhjmfjhnbioolkik"><img src="store/chrome-web-store-badge.png" width="206" alt="Available in the Chrome Web Store"></a>
+<a href="https://chromewebstore.google.com/detail/ikbcmjgjadgjbegnkhjmfjhnbioolkik"><img src="store/chrome-web-store-badge.png" width="248" alt="Available in the Chrome Web Store"></a>
 
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-Support-FFDD00?logo=buy-me-a-coffee&logoColor=black)](https://buymeacoffee.com/ksa402)
 
