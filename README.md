@@ -13,7 +13,7 @@ Download the media of a WhatsApp Web chat as an organised ZIP file.
 
 > **بالعربية:** تنزيل وسائط محادثات واتساب ويب في ملف مضغوط مرتب.
 
-![Screenshot](store/store_screenshot_1_1280x800.png)
+![Screenshot](store/screenshot1_1280x800.png)
 
 ## Features
 
@@ -23,6 +23,8 @@ Download the media of a WhatsApp Web chat as an organised ZIP file.
 - Download button inside the chat header
 - Optional: Word and PowerPoint files arrive in the zip as PDF ([how](#pdf-conversion))
 - Multilingual interface
+
+![Screenshot](store/screenshot2_1280x800.png)
 
 ## Install
 
@@ -66,6 +68,8 @@ Files: `.doc` `.docx` `.docm` `.rtf` `.ppt` `.pptx` `.pptm` `.pps` `.ppsx`. A fi
 3. افتح الإضافة من أيقونتها أعلى المتصفح وشغّل **تحويل Word وPowerPoint إلى PDF**، ووافق على طلب المتصفح مرة واحدة.
 
 الملف الذي يتعذر تحويله (محمي بكلمة مرور مثلاً) ينزل بصيغته الأصلية مع تنبيه بعدد هذه الملفات. وحدات الماكرو لا تعمل أبداً.
+
+![Screenshot](store/screenshot3_1280x800.png)
 
 ## Permissions and privacy
 
