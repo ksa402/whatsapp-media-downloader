@@ -17,7 +17,7 @@ Download the media of a WhatsApp Web chat as an organised ZIP file.
 
 ## Features
 
-- One shared design in Arabic and English, light or dark with your system
+- 18 languages: Arabic, English, Spanish, Portuguese, French, German, Italian, Turkish, Indonesian, Filipino, Russian, Chinese, Japanese, Korean, Hindi, Bengali, Urdu and Persian; light or dark with your system
 - Photos, documents, videos, audio, voice notes and stickers
 - Date presets, and a calendar with numbered months for any other range
 - Download button inside the chat header
