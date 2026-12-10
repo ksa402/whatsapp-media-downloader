@@ -8,12 +8,16 @@ $name = 'com.ksa402.whatsapp_pdf'
 $storeId = 'ikbcmjgjadgjbegnkhjmfjhnbioolkik'
 $folder = Join-Path $env:LOCALAPPDATA 'ksa402\whatsapp-pdf'
 $manifest = Join-Path $folder "$name.json"
+# Firefox reads its own file: it names the add-on by its ID, not by an address
+$firefoxId = 'whatsapp-media-downloader@ksa402'
+$firefoxManifest = Join-Path $folder "$name.firefox.json"
 $browsers = 'Google\Chrome', 'BraveSoftware\Brave-Browser', 'Microsoft\Edge', 'Chromium'
 
 if ($Uninstall) {
     foreach ($browser in $browsers) {
         Remove-Item "HKCU:\Software\$browser\NativeMessagingHosts\$name" -Force -ErrorAction SilentlyContinue
     }
+    Remove-Item "HKCU:\Software\Mozilla\NativeMessagingHosts\$name" -Force -ErrorAction SilentlyContinue
     Remove-Item -LiteralPath $folder -Recurse -Force -ErrorAction SilentlyContinue
     Write-Host 'تم حذف محوّل PDF.  The PDF converter was removed.'
     return
@@ -58,6 +62,18 @@ foreach ($browser in $browsers) {
     $null = New-Item -Path $key -Force
     Set-Item -Path $key -Value $manifest
 }
+
+$json = ConvertTo-Json -InputObject ([ordered]@{
+        name               = $name
+        description        = 'Word and PowerPoint to PDF for WhatsApp Media Downloader'
+        path               = (Join-Path $folder 'host.bat')
+        type               = 'stdio'
+        allowed_extensions = @($firefoxId)
+    })
+[IO.File]::WriteAllText($firefoxManifest, $json, (New-Object Text.UTF8Encoding $false))
+$key = "HKCU:\Software\Mozilla\NativeMessagingHosts\$name"
+$null = New-Item -Path $key -Force
+Set-Item -Path $key -Value $firefoxManifest
 
 Write-Host ''
 Write-Host 'تم تثبيت محوّل PDF. افتح الإضافة وشغّل خيار التحويل.'

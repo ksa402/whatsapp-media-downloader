@@ -22,3 +22,8 @@ with zipfile.ZipFile(converter, 'w', zipfile.ZIP_DEFLATED) as archive:
         data = file.read_bytes().replace(b'\r\n', b'\n').replace(b'\n', b'\r\n')
         archive.writestr(file.name, data)
 print(f'Created {converter.relative_to(ROOT)}')
+
+# Firefox gets its own zip, built from the same sources
+from firefox import build as build_firefox  # noqa: E402
+
+build_firefox(ROOT, ROOT.name.lower())
