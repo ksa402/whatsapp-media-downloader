@@ -6,6 +6,8 @@ $ErrorActionPreference = 'Stop'
 
 $name = 'com.ksa402.whatsapp_pdf'
 $storeId = 'ikbcmjgjadgjbegnkhjmfjhnbioolkik'
+# the signed .crx from the GitHub releases
+$crxId = 'khoeebpbihgkpfaeabkokpciignfbkec'
 $folder = Join-Path $env:LOCALAPPDATA 'ksa402\whatsapp-pdf'
 $manifest = Join-Path $folder "$name.json"
 # Firefox reads its own file: it names the add-on by its ID, not by an address
@@ -31,7 +33,7 @@ if ($Ask) {
     if ($typed) { $ExtensionId += $typed }
 }
 
-$ids = @($storeId) + $ExtensionId
+$ids = @($storeId, $crxId) + $ExtensionId
 if (Test-Path -LiteralPath $manifest) {
     # copies allowed earlier stay allowed
     $earlier = (Get-Content -LiteralPath $manifest -Raw | ConvertFrom-Json).allowed_origins
